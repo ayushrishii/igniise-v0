@@ -74,6 +74,17 @@
   --ease-igniise: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* ─── Custom utilities ──────────────────────────────────── */
+@utility max-w-reader {
+  max-width: var(--width-reader);
+}
+@utility max-w-reader-wide {
+  max-width: var(--width-reader-wide);
+}
+@utility max-w-section {
+  max-width: var(--width-section);
+}
+
 /* ─── Base resets ───────────────────────────────────────── */
 *,
 *::before,
