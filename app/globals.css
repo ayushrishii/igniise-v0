@@ -1,26 +1,104 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
+/* ─── Light mode (default) ─────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-0: #fcfffc;
+  --surface-1: #f4f6fb;
+  --surface-2: #eaecf5;
+  --text-primary: #041007;
+  --text-secondary: #3a3d52;
+  --text-muted: rgba(4, 16, 7, 0.55);
+  --text-faint: rgba(4, 16, 7, 0.3);
+  --accent: #18206f;
+  --accent-hover: #1e2899;
+  --accent-faint: rgba(24, 32, 111, 0.08);
+  --accent-secondary: #628be4;
+  --hairline: rgba(4, 16, 7, 0.08);
+  --hairline-accent: rgba(24, 32, 111, 0.12);
+  --signal-alert: #b85450;
+  --signal-positive: #2d6a4f;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* ─── Dark mode ─────────────────────────────────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface-0: #041007;
+    --surface-1: #0a1410;
+    --surface-2: #101a14;
+    --text-primary: #fcfffc;
+    --text-secondary: rgba(252, 255, 252, 0.7);
+    --text-muted: rgba(252, 255, 252, 0.45);
+    --text-faint: rgba(252, 255, 252, 0.25);
+    --accent: #628be4;
+    --accent-hover: #7da0ed;
+    --accent-faint: rgba(98, 139, 228, 0.12);
+    --accent-secondary: #18206f;
+    --hairline: rgba(252, 255, 252, 0.06);
+    --hairline-accent: rgba(98, 139, 228, 0.12);
+    --signal-alert: #e07b77;
+    --signal-positive: #6db88f;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Tailwind CSS 4 theme tokens ───────────────────────── */
+@theme inline {
+  /* Colors */
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-faint: var(--accent-faint);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-hairline: var(--hairline);
+  --color-hairline-accent: var(--hairline-accent);
+  --color-signal-alert: var(--signal-alert);
+  --color-signal-positive: var(--signal-positive);
+
+  /* Typography */
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+
+  /* Max widths */
+  --width-reader: 680px;
+  --width-reader-wide: 760px;
+  --width-section: 900px;
+
+  /* Easing */
+  --ease-igniise: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ─── Base resets ───────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--surface-0);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
