@@ -36,12 +36,7 @@ export default function Logo({
       aria-hidden="true"
     >
       {PATHS.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          fill="white"
-          style={{ mixBlendMode: "exclusion" }}
-        />
+        <path key={i} d={d} fill="var(--text-primary)" />
       ))}
     </svg>
   );

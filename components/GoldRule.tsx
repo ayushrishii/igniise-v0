@@ -2,12 +2,14 @@ interface GoldRuleProps {
   width?: number;
   orientation?: "horizontal" | "vertical";
   gradient?: boolean;
+  className?: string;
 }
 
 export default function GoldRule({
   width = 40,
   orientation = "horizontal",
   gradient = false,
+  className = "",
 }: GoldRuleProps) {
   const style =
     orientation === "horizontal"
@@ -26,5 +28,5 @@ export default function GoldRule({
             : "var(--accent)",
         };
 
-  return <div style={style} aria-hidden="true" />;
+  return <div style={style} className={className} aria-hidden="true" />;
 }
