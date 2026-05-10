@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cormorant, dmSans } from "./fonts";
+import { spaceGrotesk, ledger, stackSansNotch } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-CA"
-      className={`${cormorant.variable} ${dmSans.variable}`}
+      className={`${spaceGrotesk.variable} ${ledger.variable} ${stackSansNotch.variable}`}
     >
       <body className="font-sans bg-surface-0 text-text-primary">
         {children}
