@@ -40,7 +40,7 @@ export default function IntelligenceReader({
             {getTypeLabel(meta.type)}
           </p>
 
-          <h1 className="font-display font-semibold text-[clamp(28px,4vw,48px)] leading-[1.15] tracking-tight text-text-primary mb-6">
+          <h1 className="font-serif font-normal text-[clamp(28px,4vw,48px)] leading-[1.25] text-text-primary mb-6">
             {meta.title}
           </h1>
 

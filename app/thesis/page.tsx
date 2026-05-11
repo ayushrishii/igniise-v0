@@ -55,7 +55,7 @@ export default function ThesisPage() {
           </p>
 
           <blockquote
-            className="border-l-2 pl-8 my-4 font-display font-medium italic text-[clamp(22px,3vw,30px)] leading-[1.45] text-text-primary"
+            className="border-l-2 pl-8 my-4 font-serif italic text-[clamp(22px,3vw,30px)] leading-[1.5] text-text-secondary"
             style={{ borderColor: "var(--accent)" }}
           >
             Sovereign capital requires sovereign thinking.

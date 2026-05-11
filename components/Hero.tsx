@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 export default function Hero() {
-  const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const line1Ref   = useRef<HTMLDivElement>(null);
   const line2Ref   = useRef<HTMLDivElement>(null);
   const ruleRef    = useRef<HTMLDivElement>(null);
@@ -18,7 +17,6 @@ export default function Hero() {
       const { gsap } = await import("gsap");
 
       const all = [
-        eyebrowRef.current,
         line1Ref.current,
         line2Ref.current,
         ruleRef.current,
@@ -34,13 +32,6 @@ export default function Hero() {
       }
 
       const tl = gsap.timeline({ delay: 0.1 });
-
-      // Eyebrow wipes in from left
-      tl.fromTo(
-        eyebrowRef.current,
-        { clipPath: "inset(0 100% 0 0)", opacity: 1 },
-        { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power3.out" }
-      );
 
       // Line 1 — slides up from within overflow-hidden container
       tl.fromTo(
@@ -78,7 +69,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-surface-0"
+      className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
       style={{ padding: "0 clamp(48px, 8vw, 120px)" }}
     >
       {/* Secondary blue radial — bottom right, very subtle */}
@@ -94,16 +85,7 @@ export default function Hero() {
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-start gap-7 max-w-[820px]">
-        {/* Eyebrow */}
-        <p
-          ref={eyebrowRef}
-          className="font-sans text-[10px] uppercase tracking-[0.25em]"
-          style={{ color: "var(--accent-secondary)", clipPath: "inset(0 100% 0 0)" }}
-        >
-          igniise · Sovereign Wealth Editorial
-        </p>
-
+      <div className="relative z-10 flex flex-col items-start gap-7 max-w-[820px] flex-1 justify-center">
         {/* Headline */}
         <div className="flex flex-col gap-1 w-full">
           {/* Line 1 — Space Grotesk 300 */}
@@ -118,7 +100,7 @@ export default function Hero() {
           {/* Line 2 — Ledger italic */}
           <div className="overflow-hidden">
             <div ref={line2Ref}>
-              <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.2] text-accent">
+              <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.4] text-accent">
                 The kind that lasts is engineered.
               </p>
             </div>
@@ -162,14 +144,11 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll indicator — bottom left */}
+      {/* Scroll indicator — bottom left, in flow below content */}
       <div
         ref={scrollRef}
-        className="absolute bottom-10 flex flex-col items-center gap-3"
-        style={{
-          opacity: 0,
-          left: "clamp(48px, 8vw, 120px)",
-        }}
+        className="flex flex-col items-center gap-3 pb-10 pt-8"
+        style={{ opacity: 0 }}
       >
         <div
           style={{

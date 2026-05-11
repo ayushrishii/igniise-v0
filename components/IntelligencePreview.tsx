@@ -16,7 +16,7 @@ export default function IntelligencePreview() {
         borderLeft: "4px solid var(--accent-secondary)",
       }}
     >
-      <SectionContainer maxWidth="max-w-reader-wide">
+      <SectionContainer>
         <FadeIn>
           <div className="flex items-end justify-between mb-10">
             <div className="flex flex-col gap-3">

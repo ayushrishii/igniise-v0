@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Logo from "./Logo";
 import MobileNavOverlay from "./MobileNavOverlay";
 
 const NAV_LINKS = [
@@ -33,10 +32,15 @@ export default function Nav() {
             : "transparent",
           backdropFilter: scrolled ? "blur(20px)" : "none",
           borderBottom: scrolled ? "1px solid var(--hairline)" : "none",
-          borderLeft: scrolled ? "2px solid var(--accent-secondary)" : "none",
         }}
       >
-        <Logo size={100} as="link" />
+        <Link
+          href="/"
+          className="font-display font-bold tracking-tight text-text-primary hover:text-accent transition-colors duration-300"
+          style={{ fontSize: "clamp(18px, 2vw, 22px)" }}
+        >
+          igniise
+        </Link>
 
         <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
           {NAV_LINKS.map(({ href, label }) => {
