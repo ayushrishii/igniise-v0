@@ -109,7 +109,7 @@ export default function Hero() {
           {/* Line 1 — Space Grotesk 300 */}
           <div className="overflow-hidden">
             <div ref={line1Ref}>
-              <h1 className="font-display font-light text-[clamp(40px,6vw,80px)] leading-[1.05] tracking-tight text-text-primary">
+              <h1 className="font-display font-bold text-[clamp(40px,6vw,80px)] leading-[1.15] tracking-tight text-text-primary">
                 Most wealth is managed.
               </h1>
             </div>
@@ -118,7 +118,7 @@ export default function Hero() {
           {/* Line 2 — Ledger italic */}
           <div className="overflow-hidden">
             <div ref={line2Ref}>
-              <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.1] text-text-secondary">
+              <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.2] text-accent">
                 The kind that lasts is engineered.
               </p>
             </div>
