@@ -4,53 +4,48 @@ import Link from "next/link";
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
-      <h1 className="font-display font-semibold text-[clamp(32px,5vw,52px)] leading-[1.15] tracking-tight text-text-primary mb-10">
+      <h1 className="font-serif font-normal text-[clamp(32px,5vw,52px)] leading-[1.2] text-text-primary mb-10">
         {children}
       </h1>
     ),
     h2: ({ children }) => (
-      <h2 className="font-display font-medium text-[clamp(22px,3vw,32px)] leading-[1.25] tracking-tight text-text-primary mt-12 mb-5">
+      <h2 className="font-serif font-normal text-[clamp(22px,3vw,32px)] leading-[1.3] text-text-primary mt-12 mb-5">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="font-sans font-medium text-[13px] tracking-[0.15em] uppercase text-accent mt-10 mb-3">
+      <h3 className="font-sans font-medium text-[12px] tracking-[0.18em] uppercase text-accent mt-10 mb-3">
         {children}
       </h3>
     ),
     p: ({ children }) => (
-      <p className="font-serif text-[clamp(17px,1.4vw,19px)] leading-[1.8] text-text-primary mb-6">
+      <p className="font-sans text-[clamp(16px,1.4vw,18px)] leading-[1.85] text-text-primary mb-6">
         {children}
       </p>
     ),
     strong: ({ children }) => (
-      <strong className="font-sans font-medium text-text-primary">
-        {children}
-      </strong>
+      <strong className="font-medium text-text-primary">{children}</strong>
     ),
     em: ({ children }) => (
       <em className="font-serif italic">{children}</em>
     ),
     blockquote: ({ children }) => (
       <blockquote
-        className="border-l-2 pl-6 my-10 font-display font-medium italic text-[clamp(20px,2.5vw,26px)] leading-[1.5] text-text-primary"
+        className="border-l-2 pl-6 my-10 font-serif italic text-[clamp(20px,2.5vw,28px)] leading-[1.5] text-text-secondary"
         style={{ borderColor: "var(--accent)" }}
       >
         {children}
       </blockquote>
     ),
     hr: () => (
-      <div
-        className="flex items-center justify-center my-12"
-        aria-hidden="true"
-      >
-        <span className="text-text-faint">•</span>
+      <div className="flex items-center justify-center my-12" aria-hidden="true">
+        <span className="text-accent">·</span>
       </div>
     ),
     a: ({ href, children }) => (
       <Link
         href={href ?? "#"}
-        className="text-accent underline decoration-accent/40 hover:decoration-accent transition-all duration-300"
+        className="link-sweep relative text-accent hover:text-accent-secondary transition-colors duration-300"
       >
         {children}
       </Link>
