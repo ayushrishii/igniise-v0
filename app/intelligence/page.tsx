@@ -17,10 +17,7 @@ export default function IntelligencePage() {
   return (
     <div className="pt-[72px]">
       {/* Page header */}
-      <SectionContainer
-        maxWidth="max-w-reader-wide"
-        className="pt-[100px] pb-16"
-      >
+      <SectionContainer className="pt-[100px] pb-16">
         <FadeIn>
           <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
             Intelligence
@@ -35,7 +32,7 @@ export default function IntelligencePage() {
       </SectionContainer>
 
       {/* Feed */}
-      <SectionContainer maxWidth="max-w-reader" className="pb-24">
+      <SectionContainer className="pb-24">
         <div className="divide-y" style={{ borderColor: "var(--hairline)" }}>
           {pieces.map((piece, i) => (
             <FadeIn key={piece.slug} delay={i * 0.08}>

@@ -23,7 +23,7 @@ export default function IntelligenceReader({
           background: "var(--surface-1)",
         }}
       >
-        <div className="mx-auto w-full max-w-reader px-6 md:px-12">
+        <div style={{ paddingLeft: "clamp(48px, 8vw, 120px)", paddingRight: "clamp(48px, 8vw, 120px)" }}>
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-8">
             <Link
@@ -62,7 +62,7 @@ export default function IntelligenceReader({
       </div>
 
       {/* Article body */}
-      <div className="mx-auto w-full max-w-reader px-6 md:px-12 py-16">
+      <div className="py-16" style={{ paddingLeft: "clamp(48px, 8vw, 120px)", paddingRight: "clamp(48px, 8vw, 120px)" }}>
         <div className="prose-content">{children}</div>
 
         {/* Closing rule */}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ThesisPage() {
   return (
     <div className="pt-[72px]">
-      <SectionContainer maxWidth="max-w-reader" className="pt-[100px] pb-24">
+      <SectionContainer className="pt-[100px] pb-24">
         {/* Eyebrow */}
         <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent mb-6">
           The Thesis

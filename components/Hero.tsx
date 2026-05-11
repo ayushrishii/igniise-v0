@@ -70,7 +70,7 @@ export default function Hero() {
   return (
     <section
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
-      style={{ padding: "0 clamp(48px, 8vw, 120px)" }}
+      style={{ padding: "96px clamp(48px, 8vw, 120px) 0" }}
     >
       {/* Secondary blue radial — bottom right, very subtle */}
       <div

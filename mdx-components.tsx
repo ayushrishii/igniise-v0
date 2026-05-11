@@ -14,7 +14,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="font-serif font-normal text-[clamp(18px,2vw,22px)] leading-[1.35] text-text-primary mt-10 mb-3">
+      <h3 className="font-display font-semibold text-[clamp(18px,2vw,24px)] leading-[1.3] tracking-tight text-text-primary mt-10 mb-4">
         {children}
       </h3>
     ),
