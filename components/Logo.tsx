@@ -17,12 +17,14 @@ interface LogoProps {
   size?: number;
   as?: "link" | "span";
   ariaLabel?: string;
+  color?: string;
 }
 
 export default function Logo({
   size = 160,
   as = "link",
   ariaLabel = "igniise — home",
+  color,
 }: LogoProps) {
   const height = Math.round((size / ORIGINAL_WIDTH) * ORIGINAL_HEIGHT);
 
@@ -36,7 +38,7 @@ export default function Logo({
       aria-hidden="true"
     >
       {PATHS.map((d, i) => (
-        <path key={i} d={d} fill="var(--text-primary)" />
+        <path key={i} d={d} fill={color ?? "var(--text-primary)"} />
       ))}
     </svg>
   );

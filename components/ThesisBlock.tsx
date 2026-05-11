@@ -45,7 +45,7 @@ export default function ThesisBlock() {
                 className="font-display font-bold leading-none"
                 style={{
                   fontSize: "clamp(120px, 16vw, 220px)",
-                  color: "rgba(24, 32, 111, 0.06)",
+                  color: "color-mix(in srgb, var(--text-primary) 7%, transparent)",
                   letterSpacing: "-0.04em",
                 }}
               >

@@ -17,7 +17,7 @@ export default function Nav() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 60);
+    const handler = () => setScrolled(window.scrollY > 4);
     window.addEventListener("scroll", handler, { passive: true });
     return () => window.removeEventListener("scroll", handler);
   }, []);
@@ -25,7 +25,7 @@ export default function Nav() {
   return (
     <>
       <header
-        className="fixed top-0 left-0 right-0 z-40 h-[72px] flex items-center justify-between transition-all duration-500"
+        className="fixed top-0 left-0 right-0 z-40 h-[72px] flex items-center justify-between transition-all duration-200"
         style={{
           padding: "0 clamp(24px, 5vw, 64px)",
           background: scrolled

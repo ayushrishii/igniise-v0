@@ -1,14 +1,17 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 
+const LINE2 = "The kind that lasts is engineered.";
+const LINE2_WORDS = LINE2.split(" ");
+
 export default function Hero() {
-  const line1Ref   = useRef<HTMLDivElement>(null);
-  const line2Ref   = useRef<HTMLDivElement>(null);
-  const ruleRef    = useRef<HTMLDivElement>(null);
-  const descRef    = useRef<HTMLParagraphElement>(null);
-  const ctasRef    = useRef<HTMLDivElement>(null);
-  const scrollRef  = useRef<HTMLDivElement>(null);
+  const line1Ref  = useRef<HTMLDivElement>(null);
+  const line2Ref  = useRef<HTMLSpanElement[]>([]);
+  const ruleRef   = useRef<HTMLDivElement>(null);
+  const descRef   = useRef<HTMLParagraphElement>(null);
+  const ctasRef   = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,37 +19,30 @@ export default function Hero() {
     (async () => {
       const { gsap } = await import("gsap");
 
-      const all = [
-        line1Ref.current,
-        line2Ref.current,
-        ruleRef.current,
-        descRef.current,
-        ctasRef.current,
-        scrollRef.current,
-      ];
+      const chars = line2Ref.current.filter(Boolean);
 
       if (prefersReduced) {
-        gsap.set(all, { opacity: 1, clipPath: "none" });
+        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current, scrollRef.current], { opacity: 1, y: 0 });
+        gsap.set(chars, { opacity: 1, y: 0 });
         gsap.set(ruleRef.current, { width: 48 });
         return;
       }
 
       const tl = gsap.timeline({ delay: 0.1 });
 
-      // Line 1 — slides up from within overflow-hidden container
+      // Line 1 — slides up from overflow-hidden container
       tl.fromTo(
         line1Ref.current,
         { y: "110%", opacity: 1 },
-        { y: "0%", duration: 0.8, ease: "power3.out" },
-        "-=0.4"
+        { y: "0%", duration: 0.85, ease: "power3.out" }
       );
 
-      // Line 2 — Ledger italic, 120ms after line 1
+      // Line 2 — character-by-character, 350ms after line 1 finishes
       tl.fromTo(
-        line2Ref.current,
-        { y: "110%", opacity: 1 },
-        { y: "0%", duration: 0.8, ease: "power3.out" },
-        "-=0.65"
+        chars,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.025 },
+        "+=0.25"
       );
 
       // Rule grows from 0 to 48px
@@ -54,7 +50,7 @@ export default function Hero() {
         ruleRef.current,
         { width: 0, opacity: 1 },
         { width: 48, duration: 0.9, ease: "power3.out" },
-        "-=0.5"
+        "-=0.4"
       );
 
       // Descriptor + CTAs + scroll fade in
@@ -97,14 +93,33 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Line 2 — Ledger italic */}
-          <div className="overflow-hidden">
-            <div ref={line2Ref}>
-              <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.4] text-accent">
-                The kind that lasts is engineered.
-              </p>
-            </div>
-          </div>
+          {/* Line 2 — Ledger italic, character-by-character, words never split */}
+          <p className="font-serif italic text-[clamp(36px,5.5vw,72px)] leading-[1.4] text-accent">
+            {(() => {
+              let idx = 0;
+              return LINE2_WORDS.map((word, wi) => (
+                <Fragment key={wi}>
+                  <span style={{ whiteSpace: "nowrap" }}>
+                    {word.split("").map((char) => {
+                      const i = idx++;
+                      return (
+                        <span
+                          key={i}
+                          ref={(el) => { if (el) line2Ref.current[i] = el; }}
+                          style={{ display: "inline-block", opacity: 0 }}
+                        >
+                          {char}
+                        </span>
+                      );
+                    })}
+                    {wi < LINE2_WORDS.length - 1 && (
+                      <span style={{ display: "inline-block" }}>&nbsp;</span>
+                    )}
+                  </span>
+                </Fragment>
+              ));
+            })()}
+          </p>
         </div>
 
         {/* Rule */}
@@ -144,10 +159,10 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll indicator — bottom left, in flow below content */}
+      {/* Scroll indicator — hidden on mobile */}
       <div
         ref={scrollRef}
-        className="flex flex-col items-center gap-3 pb-10 pt-8"
+        className="hidden md:flex flex-col items-center gap-3 pb-10 pt-8"
         style={{ opacity: 0 }}
       >
         <div

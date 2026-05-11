@@ -40,7 +40,7 @@ export default function IntelligenceCard({
           {title}
         </h2>
 
-        <p className="font-sans text-[15px] text-text-muted leading-[1.7] max-w-reader text-left">
+        <p className="font-serif text-[15px] text-text-muted leading-[1.7] max-w-reader text-left">
           {excerpt}
         </p>
       </article>
