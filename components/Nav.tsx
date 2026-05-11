@@ -32,36 +32,43 @@ export default function Nav() {
             ? "color-mix(in srgb, var(--surface-0) 92%, transparent)"
             : "transparent",
           backdropFilter: scrolled ? "blur(20px)" : "none",
-          borderBottom: scrolled
-            ? "1px solid var(--hairline-accent)"
-            : "none",
+          borderBottom: scrolled ? "1px solid var(--hairline)" : "none",
+          borderLeft: scrolled ? "2px solid var(--accent-secondary)" : "none",
         }}
       >
         <Logo size={100} as="link" />
 
-        {/* Desktop nav */}
-        <nav
-          className="hidden md:flex items-center gap-8"
-          aria-label="Primary navigation"
-        >
-          {NAV_LINKS.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="font-sans text-[11px] uppercase tracking-[0.18em] transition-colors duration-300"
-              style={{
-                color:
-                  pathname === href
-                    ? "var(--accent)"
-                    : "var(--text-muted)",
-              }}
-            >
-              {label}
-            </Link>
-          ))}
+        <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+          {NAV_LINKS.map(({ href, label }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`relative font-sans text-[11px] uppercase tracking-[0.18em] transition-colors duration-300 ${
+                  isActive
+                    ? "text-accent"
+                    : "text-text-muted hover:text-text-primary"
+                }`}
+                aria-current={isActive ? "page" : undefined}
+              >
+                {label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 w-full"
+                    style={{
+                      bottom: "-4px",
+                      height: "1px",
+                      background: "var(--accent-secondary)",
+                    }}
+                  />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Mobile trigger */}
         <button
           className="md:hidden font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
           onClick={() => setMobileOpen(true)}
@@ -72,10 +79,7 @@ export default function Nav() {
         </button>
       </header>
 
-      <MobileNavOverlay
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-      />
+      <MobileNavOverlay open={mobileOpen} onClose={() => setMobileOpen(false)} />
     </>
   );
 }
