@@ -21,7 +21,7 @@ export default function SubscribeSection({
           <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-text-faint mb-4">
             Stay current
           </p>
-          <p className="font-serif text-[17px] text-text-muted mb-6 leading-relaxed">
+          <p className="font-serif text-[17px] text-text-muted mb-6 leading-relaxed text-left">
             Intelligence delivered when it matters.
           </p>
           <SubscribeForm source={source} variant="condensed" />
@@ -44,7 +44,7 @@ export default function SubscribeSection({
           <h2 className="font-display font-semibold text-[clamp(26px,4vw,40px)] leading-[1.2] tracking-tight text-text-primary">
             The architecture, in your inbox.
           </h2>
-          <p className="font-serif text-[17px] text-text-muted leading-[1.75]">
+          <p className="font-serif text-[17px] text-text-muted leading-[1.75] text-left">
             Signal briefs, architecture reads, and structural alerts — when
             something worth reading happens. No noise.
           </p>
