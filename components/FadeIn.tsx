@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 
 interface FadeInProps {
   children: React.ReactNode;
-  delay?: number; // seconds
-  threshold?: number; // 0–1, fraction of viewport from top where trigger fires
+  delay?: number;
+  threshold?: number;
   as?: keyof React.JSX.IntrinsicElements;
   className?: string;
 }
@@ -23,6 +23,7 @@ export default function FadeIn({
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.clipPath = "inset(0 0 0% 0)";
       el.style.opacity = "1";
       return;
     }
@@ -37,11 +38,11 @@ export default function FadeIn({
       const ctx = gsap.context(() => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 32 },
+          { clipPath: "inset(0 0 100% 0)", opacity: 1 },
           {
+            clipPath: "inset(0 0 0% 0)",
             opacity: 1,
-            y: 0,
-            duration: 0.9,
+            duration: 0.7,
             delay,
             ease: "power3.out",
             scrollTrigger: {
@@ -58,10 +59,6 @@ export default function FadeIn({
     return () => revert?.();
   }, [delay, threshold]);
 
-  return (
-    // @ts-expect-error — dynamic tag with forwarded ref
-    <Tag ref={ref} className={className} style={{ opacity: 0 }}>
-      {children}
-    </Tag>
-  );
+  // @ts-expect-error — dynamic tag with forwarded ref
+  return <Tag ref={ref} className={className} style={{ clipPath: "inset(0 0 100% 0)" }}>{children}</Tag>;
 }
