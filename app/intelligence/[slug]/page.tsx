@@ -49,7 +49,7 @@ export default async function IntelligenceReaderPage({
   const loader = mdxModules[slug as Slug];
   const [{ default: MDXContent }, { meta }] = await Promise.all([
     loader(),
-    Promise.resolve(getIntelligenceBySlug(slug)),
+    Promise.resolve({ meta: getIntelligenceBySlug(slug).meta }),
   ]);
 
   // Add JSON-LD structured data

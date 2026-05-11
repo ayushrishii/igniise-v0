@@ -19,7 +19,8 @@
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-focus-lock": "^2.13.7"
+    "react-focus-lock": "^2.13.7",
+    "remark-frontmatter": "^5.0.0"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^16.2.6",

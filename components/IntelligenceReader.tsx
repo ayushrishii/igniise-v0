@@ -40,7 +40,7 @@ export default function IntelligenceReader({
             {getTypeLabel(meta.type)}
           </p>
 
-          <h1 className="font-serif font-normal text-[clamp(28px,4vw,48px)] leading-[1.25] text-text-primary mb-6">
+          <h1 className="font-display font-bold text-[clamp(28px,4vw,48px)] leading-[1.15] tracking-tight text-text-primary mb-6">
             {meta.title}
           </h1>
 
@@ -68,8 +68,8 @@ export default function IntelligenceReader({
         {/* Closing rule */}
         <div className="mt-16 pt-8 border-t flex flex-col gap-4" style={{ borderColor: "var(--hairline)" }}>
           <GoldRule width={32} />
-          <p className="font-serif italic text-[14px] text-text-faint">
-            igniise — Not managed. Engineered.
+          <p className="font-display font-semibold text-[13px] tracking-tight text-text-muted">
+            igniise. Not imagined. Engineered.
           </p>
         </div>
       </div>

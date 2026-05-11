@@ -4,12 +4,12 @@ import Link from "next/link";
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
-      <h1 className="font-serif font-normal text-[clamp(32px,5vw,52px)] leading-[1.2] text-text-primary mb-10">
+      <h1 className="font-display font-bold text-[clamp(32px,5vw,52px)] leading-[1.15] tracking-tight text-text-primary mb-10">
         {children}
       </h1>
     ),
     h2: ({ children }) => (
-      <h2 className="font-serif font-normal text-[clamp(22px,3vw,32px)] leading-[1.3] text-text-primary mt-12 mb-5">
+      <h2 className="font-display font-semibold text-[clamp(22px,3vw,32px)] leading-[1.2] tracking-tight text-text-primary mt-12 mb-5">
         {children}
       </h2>
     ),
@@ -19,7 +19,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </h3>
     ),
     p: ({ children }) => (
-      <p className="font-sans text-[clamp(16px,1.4vw,18px)] leading-[1.85] text-text-primary mb-6">
+      <p className="font-serif text-[clamp(17px,1.4vw,20px)] leading-[1.85] text-text-primary mb-6">
         {children}
       </p>
     ),
