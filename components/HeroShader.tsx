@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Shader, SimplexNoise, MultiPointGradient, CursorRipples, Vignette } from "shaders/react";
 
 const LIGHT = {
@@ -52,7 +52,11 @@ export default function HeroShader() {
 
   // Reduced motion
   useEffect(() => {
-    setPrefersReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReduced(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
   }, []);
 
   // Viewport breakpoint tracking (for mobile vs desktop mask behaviour)
@@ -66,12 +70,16 @@ export default function HeroShader() {
 
   const colors = isDark ? DARK : LIGHT;
 
-  const wrapperStyle: React.CSSProperties = isMd
-    ? {
-        maskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
-        WebkitMaskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
-      }
-    : { opacity: 0.08 };
+  const wrapperStyle = useMemo<React.CSSProperties>(
+    () =>
+      isMd
+        ? {
+            maskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
+          }
+        : { opacity: 0.08 },
+    [isMd]
+  );
 
   return (
     <div className="absolute inset-0 -z-10" style={wrapperStyle}>
