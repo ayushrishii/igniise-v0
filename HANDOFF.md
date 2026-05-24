@@ -1,0 +1,252 @@
+# igniise — Session Handoff
+
+> **Instructions for Claude:** Read this file at the start of every session. Update it at the end of every session with: what changed, any new decisions, and revised next steps.
+
+---
+
+## What This Project Is
+
+igniise.com is a sovereign wealth editorial platform targeting HNW family offices and sophisticated allocators. It is a brand experience + living intelligence surface — not a product, not a dashboard. The aesthetic benchmark is joshuas.io. The voice is architectural, sovereign, precise.
+
+PRD: `igniise-PRD-v1.md`
+Developer spec: `igniise-developer-draft-v2.md`
+
+---
+
+## Current Phase
+
+**End of UX Polish. Core Build ~80% complete.**
+
+### Phase status against PRD (`igniise-PRD-v1.md`)
+
+| Phase | Status |
+|---|---|
+| Core Build (pages + design system) | ~80% — see gaps below |
+| UX Polish (`docs/plans/2026-05-10-ux-polish-implementation.md`) | **Complete** — all 10 tasks done |
+| Hero shader animation | **Complete** — HeroShader.tsx with Swirl + grain + Vignette |
+| Data Integration (FRED/GDPNow/Alpha Vantage + Claude API synthesis) | Not started |
+| Content Pipeline (automated publish workflow) | Not started |
+| Launch Prep (perf, SEO, analytics) | Partial |
+
+**PRD target launch:** Post-CFA L1 (September 2026). On track as of May 2026.
+
+---
+
+## What Is Built
+
+### Pages
+| Route | Status | Notes |
+|---|---|---|
+| `/` | Done | Hero + ThesisBlock + IntelligencePreview + SubscribeSection |
+| `/intelligence` | Done | Card feed, FadeIn stagger, condensed subscribe section |
+| `/intelligence/[slug]` | Done | MDX reader, JSON-LD structured data, static params |
+| `/thesis` | Done | Full editorial copy, Ledger prose, GoldRule signature |
+| `/subscribe` | Done | Two-column gated form, Buttondown API integration |
+
+### Components (all in `components/`)
+- `Hero.tsx` — full-viewport, left-aligned, GSAP entrance sequence (see animation details below)
+- `HeroShader.tsx` — WebGL shader background for hero section (see Shader section below)
+- `Nav.tsx` — fixed, blur-on-scroll, active link underline, mobile overlay
+- `MobileNavOverlay.tsx` — full-screen mobile menu
+- `Footer.tsx` — navy background, 4-col grid, parallax reveal via `PageShell.tsx`
+- `FooterLogo.tsx` — footer-specific logo treatment
+- `PageShell.tsx` — wraps every page; handles parallax footer reveal + smooth scroll registration
+- `SmoothScroll.tsx` — Lenis smooth scroll wrapper (client component)
+- `ThesisBlock.tsx` — two-column layout, ghost "01" watermark numeral
+- `IntelligencePreview.tsx` — surface-1 bg, 4px blue left border, right-anchored "All intelligence →"
+- `IntelligenceCard.tsx` — card-hover lift, title shifts to accent-secondary on hover, link-sweep underline
+- `IntelligenceReader.tsx` — article layout wrapper
+- `SubscribeSection.tsx` — embedded and condensed variants
+- `SubscribeForm.tsx` — email input + btn-sweep submit
+- `SubscribePageForm.tsx` — full subscribe page form
+- `FadeIn.tsx` — clip-path wipe reveal (not opacity fade), ScrollTrigger-driven
+- `GoldRule.tsx`, `SectionContainer.tsx`, `Logo.tsx` — shared primitives
+
+### Backend
+- `app/api/subscribe/route.ts` — POST handler, honeypot field, Buttondown integration
+- `lib/subscribe.ts` — `subscribeToButtondown()` calls Buttondown v1 API with `BUTTONDOWN_API_KEY`
+- `lib/content.ts` — `getAllIntelligenceMeta()`, `getIntelligenceBySlug()`, `formatDate()`, `getTypeLabel()`
+- `lib/types.ts` — `IntelligenceMeta`, `IntelligenceType`
+
+### Content
+- `content/intelligence/metadata.ts` — source of truth for all article metadata
+- 3 published articles (MDX):
+  - `the-architecture-read-strait-spread-structure`
+  - `signal-brief-fed-pivot-architecture`
+  - `structural-alert-family-governance-failure-modes`
+
+---
+
+## Gaps — What Is NOT Built Yet
+
+| Item | Priority | Notes |
+|---|---|---|
+| `public/og.png` | High | Referenced in home `metadata` but file missing — blocks social sharing |
+| `sitemap.xml` | Medium | Not generated — needed for SEO |
+| `robots.txt` | Medium | Not present |
+| About page (`/about`) | Medium | PRD distinguishes this from `/thesis` — brand story, no headshot, Substack link |
+| Phase 2 teaser / waitlist | Low | PRD §4.7 — single section teasing Wealth Architecture Engine, separate waitlist |
+| Privacy + Terms pages | Low | Linked from footer, routes return 404 |
+| `BUTTONDOWN_API_KEY` in prod | Blocker for subscribe | Must be set as env var in Vercel (or wherever deployed) |
+| Data integration layer | Next major phase | FRED, GDPNow, Alpha Vantage APIs + Claude API synthesis pipeline |
+| Lighthouse audit | Pre-launch | Target: 90+ all metrics |
+
+---
+
+## Design System
+
+### Fonts (`app/fonts.ts`, `app/globals.css`)
+| Token | Font | Use |
+|---|---|---|
+| `font-display` | Space Grotesk | Headings, nav, CTAs |
+| `font-serif` | Ledger | Editorial body, article headings, blockquotes |
+| `font-sans` | Stack Sans Notch | Labels, UI, captions |
+
+### Color tokens (light/dark in `app/globals.css`)
+| Token | Light | Dark |
+|---|---|---|
+| `--surface-0` | `#fcfffc` | `#04080f` (blue-tinted near-black, NOT green) |
+| `--surface-1` | `#f4f6fb` | `#080e18` |
+| `--surface-2` | `#eaecf5` | `#0e1622` |
+| `--accent` | `#18206f` (navy) | `#628be4` (blue) — navy too dark on dark bg |
+| `--accent-secondary` | `#628be4` | `#18206f` |
+| `--text-primary` | `#041007` | `#fcfffc` |
+
+Dark mode via `@media (prefers-color-scheme: dark)` — no class toggle.
+
+**Important:** dark surface colors must have blue undertone, NOT green. The hex values above are intentional.
+
+### Custom utilities (`app/globals.css`)
+- `max-w-reader` — 680px
+- `max-w-reader-wide` — 760px
+- `max-w-section` — 900px
+- `link-sweep` — animated underline (pseudo `::after`, slides in from left)
+- `card-hover` — lift + shadow on hover
+- `btn-sweep` — fill-sweep background on hover (uses `::after` + `z-index`)
+- `reveal-hidden` — `clip-path: inset(0 0 100% 0)` initial state
+- `--ease-igniise` — `cubic-bezier(0.16, 1, 0.3, 1)`
+
+### Logo (`public/logo.svg`)
+- All paths use `fill="white"` + `mix-blend-mode: exclusion`
+- This handles both light and dark themes automatically — do NOT change fill colors
+- Aspect ratio: 692/346
+
+---
+
+## HeroShader Component
+
+`components/HeroShader.tsx` — WebGL shader background for the hero section. Dynamically imported in `Hero.tsx` with `ssr: false`.
+
+### Stack
+- `shaders` npm package (`shaders/react` entry point)
+- Components used: `Shader`, `Swirl`, `SimplexNoise`, `Vignette`
+
+### Architecture
+- **Deferred mount** (3000ms): WebGL canvas doesn't enter the DOM until the GSAP hero entrance animation (~2.8s) completes. Prevents frame budget competition during entrance.
+- **Fade-in**: managed via DOM refs (`useLayoutEffect` sets opacity=0 before paint, then rAF triggers opacity=1 with 1.2s ease). NOT via React state to avoid re-render conflicts.
+- **Cursor parallax**: smooth lerp in rAF (`LERP_SPEED = 0.05`) drives `translate(dx, dy)` on the canvas wrapper. SHIFT_X=80px, SHIFT_Y=45px. Canvas is oversized by inset `-45px -80px` on all sides so edges never show.
+- **Grid highlight**: two CSS grid divs (base always visible, enhanced with cursor proximity reveal via `mask-image` radial gradient). `maskReadyRef` gates cursor highlight until 500ms after shader fades in.
+- **Half-resolution rendering**: Shader fills a 50%-sized div that's scaled up 2× via `transform: scale(2); transform-origin: top left`. Reduces GPU fill rate by ~75% (renders ~1.6M physical pixels instead of ~6.3M at DPR=2).
+- **Reduced motion**: all animation speeds set to 0 when `prefers-reduced-motion: reduce`.
+- **Dark/light**: color palettes in `LIGHT` and `DARK` constants. Dark uses near-black navy (`#020810`) to bright blue (`#78a8f0`). Light uses brand navy (`#18206f`) to airy blue (`#a8ccff`).
+
+### Color palettes
+```
+LIGHT: swirl_a: #18206f, swirl_b: #a8ccff, grain: #c0d8ff, vignette: #18206f
+DARK:  swirl_a: #020810, swirl_b: #78a8f0, grain: #7aaae0, vignette: #020810
+```
+
+### Shader layers (in order)
+1. `Swirl` — organic flow, `speed=0.45`, `detail=1.2`, `colorSpace="oklch"`
+2. `SimplexNoise` (grain) — `scale=26`, `speed=9`, `blendMode="overlay"`, `opacity=0.75` — film grain texture
+3. `Vignette` — `intensity=0.4`, `radius=0.85`
+
+### Desktop mask
+`radial-gradient(ellipse 78% 105% at 84% 50%, black 5%, transparent 72%)` — reveals shader in the right negative space, fades toward the left where the hero text lives. Two stops only (no intermediate stop — causes ghost ellipse artifact).
+
+---
+
+## Key Technical Decisions
+
+- **Tailwind CSS 4**: `@theme inline` in `globals.css`, no `tailwind.config.ts`. All tokens defined there.
+- **GSAP**: all animation. Dynamically imported (`await import("gsap")`) to avoid SSR issues. `ScrollTrigger` registered lazily in components that need it.
+- **MDX via `@next/mdx`**: static import map in `app/intelligence/[slug]/page.tsx` — adding a new article requires updating `mdxModules` there AND `content/intelligence/metadata.ts`.
+- **Smooth scroll**: Lenis in `SmoothScroll.tsx`, registered in `PageShell.tsx`. Lenis instance is created client-side only.
+- **Parallax footer**: achieved in `PageShell.tsx` — footer has `position: sticky; bottom: 0` and main content pushes over it as you scroll.
+- **Subscribe**: Buttondown (not Substack directly) via `BUTTONDOWN_API_KEY` env var. Honeypot field (`website`) blocks bots.
+- **No `tailwind.config.ts`**: Tailwind v4 breaking change — config is entirely in `globals.css`.
+- **Next.js 16**: has breaking changes from training data. Always read `node_modules/next/dist/docs/` before touching Next.js APIs. `params` in page components is now a `Promise` — must be awaited.
+- **Commits**: never add "Co-Authored-By" lines.
+- **`shaders` library internals**: hardcodes 60fps (`MIN_FRAME_INTERVAL = 1000/60 - 1`), no FPS cap prop. Uses Three.js `setAnimationLoop`. IntersectionObserver pauses to 1fps when off-screen. No external API to throttle render rate — that's why the half-res trick was needed.
+
+---
+
+## File Map (key files only)
+
+```
+app/
+  globals.css          — CSS vars + @theme inline + microinteraction utilities
+  fonts.ts             — Font definitions (Space Grotesk, Ledger, Stack Sans Notch)
+  layout.tsx           — Root layout, SmoothScroll wrapper
+  page.tsx             — Home page
+  thesis/page.tsx      — Thesis page
+  intelligence/
+    page.tsx           — Intelligence hub
+    [slug]/page.tsx    — Article reader (MDX static import map here)
+  subscribe/page.tsx   — Subscribe page
+  api/subscribe/route.ts — Buttondown POST handler
+
+components/            — All UI components (see full list above)
+lib/
+  content.ts           — Article metadata helpers
+  types.ts             — IntelligenceMeta, IntelligenceType
+  subscribe.ts         — Buttondown API call
+
+content/intelligence/
+  metadata.ts          — All article metadata (slug, title, type, dates, excerpt, readTime)
+  *.mdx                — Article body files
+
+docs/plans/
+  2026-05-10-ux-polish-design.md       — Design reference for UX polish phase
+  2026-05-10-ux-polish-implementation.md — Implementation plan (complete)
+docs/superpowers/
+  specs/2026-05-23-hero-shader-design.md — Hero shader design spec
+
+igniise-PRD-v1.md      — Full product requirements document
+```
+
+---
+
+## Next Steps (in priority order)
+
+1. **OG image** — create `public/og.png` (1200×630) — blocks social sharing previews
+2. **`sitemap.xml` + `robots.txt`** — add to `app/` using Next.js metadata file conventions
+3. **About page** (`/about`) — brand story page per PRD §4.5; distinguish from `/thesis`
+4. **Privacy + Terms stubs** — footer links 404 currently
+5. **Phase 2 teaser** — waitlist section per PRD §4.7
+6. **Custom cursor** — not yet brainstormed; needs a design session before implementation. Should fit the architectural/sovereign aesthetic. Consider: minimal dot + trailing ring, magnetic snap on interactive elements, or something more editorial. Start with `/brainstorm`.
+7. **Preloader** — not yet brainstormed; needs a design session. Could involve logo reveal, counter, or a shader-based transition into the hero. Coordinate with hero entrance GSAP timeline. Start with `/brainstorm`.
+8. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
+9. **Lighthouse audit** — 90+ target before launch
+
+---
+
+## Session Log
+
+### 2026-05-23
+- Audited full project state against PRD and UX Polish plan
+- Confirmed UX Polish plan (10 tasks) is complete
+- Identified Hero.tsx uncommitted change: clip-path masked character slide for Line 2
+- Created this HANDOFF.md
+
+### 2026-05-24
+- Committed Hero.tsx (clip-path character animation for Line 2)
+- Fixed dark mode surface colors — changed from green-tinted (`#041007`, `#0a1410`, `#101a14`) to blue-tinted (`#04080f`, `#080e18`, `#0e1622`)
+- Built `components/HeroShader.tsx` from scratch using `shaders` npm library:
+  - Swirl + grain SimplexNoise + Vignette layers
+  - Cursor parallax via CSS transform (not CursorRipples)
+  - Deferred 3s mount to avoid GSAP entrance competition
+  - Half-resolution rendering (50% CSS size, scale(2)) to reduce GPU fill rate
+  - Grid highlight on cursor proximity (mask-image radial reveal)
+  - Full dark/light mode and reduced motion support
+- Dynamically imported HeroShader in Hero.tsx with `ssr: false`

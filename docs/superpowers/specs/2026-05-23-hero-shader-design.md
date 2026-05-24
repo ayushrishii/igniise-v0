@@ -49,7 +49,7 @@ Layers evaluated top-to-bottom on the GPU:
 ```jsx
 <Shader className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_right,transparent_0%,transparent_42%,black_68%)]">
   <SimplexNoise
-    colorA="var(--surface-0)"
+    colorA={resolvedSurface0}  {/* read via getComputedStyle — CSS vars don't resolve in WebGPU context */}
     colorB="#1a3a6e"
     scale={2.5}
     speed={0.4}
@@ -62,7 +62,7 @@ Layers evaluated top-to-bottom on the GPU:
       { x: 0.85, y: 0.82, color: "#7ec8e3" },
       { x: 0.60, y: 0.60, color: "#a8c4f0" },
     ]}
-    blendMode="screen"
+    blendMode="screen"  {/* verify exact prop name against MultiPointGradient component docs */}
     opacity={0.72}
   />
   <CursorRipples radius={180} strength={0.35} decay={0.92} />
