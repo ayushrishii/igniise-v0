@@ -32,10 +32,13 @@ const PHASES  = { a: 0, b: 2.1, c: 4.7, d: 1.3 } as const;
 const DRIFT   = 0.12;
 
 export default function HeroShader() {
-  const [isDark, setIsDark]                 = useState(false);
-  const [surface0, setSurface0]             = useState(LIGHT.surface0);
-  const [prefersReduced, setPrefersReduced] = useState(false);
-  const [isMd, setIsMd]                     = useState(false);
+  const [isDark, setIsDark]                 = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const [surface0, setSurface0]             = useState(() => {
+    const s0 = getComputedStyle(document.documentElement).getPropertyValue("--surface-0").trim();
+    return s0 || LIGHT.surface0;
+  });
+  const [prefersReduced, setPrefersReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [isMd, setIsMd]                     = useState(() => window.matchMedia("(min-width: 768px)").matches);
   const [positions, setPositions]           = useState(BASE);
   const rafRef                              = useRef<number>(0);
 
@@ -57,7 +60,6 @@ export default function HeroShader() {
   // Reduced motion
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(mq.matches);
     const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
@@ -66,7 +68,6 @@ export default function HeroShader() {
   // Viewport breakpoint tracking (for mobile vs desktop mask behaviour)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
-    setIsMd(mq.matches);
     const handler = (e: MediaQueryListEvent) => setIsMd(e.matches);
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
