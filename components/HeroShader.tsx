@@ -27,6 +27,10 @@ const BASE = {
   d: { x: 0.65, y: 0.60 },
 };
 
+const PERIODS = { a: 18, b: 22, c: 26, d: 30 } as const;
+const PHASES  = { a: 0, b: 2.1, c: 4.7, d: 1.3 } as const;
+const DRIFT   = 0.12;
+
 export default function HeroShader() {
   const [isDark, setIsDark]                 = useState(false);
   const [surface0, setSurface0]             = useState(LIGHT.surface0);
@@ -67,6 +71,36 @@ export default function HeroShader() {
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
+
+  useEffect(() => {
+    if (prefersReduced) return;
+
+    const tick = () => {
+      const t = performance.now() / 1000;
+      setPositions({
+        a: {
+          x: BASE.a.x + Math.sin((t / PERIODS.a) * Math.PI * 2 + PHASES.a) * DRIFT,
+          y: BASE.a.y + Math.cos((t / PERIODS.a) * Math.PI * 2 * 1.3 + PHASES.a) * DRIFT,
+        },
+        b: {
+          x: BASE.b.x + Math.sin((t / PERIODS.b) * Math.PI * 2 + PHASES.b) * DRIFT,
+          y: BASE.b.y + Math.cos((t / PERIODS.b) * Math.PI * 2 * 1.3 + PHASES.b) * DRIFT,
+        },
+        c: {
+          x: BASE.c.x + Math.sin((t / PERIODS.c) * Math.PI * 2 + PHASES.c) * DRIFT,
+          y: BASE.c.y + Math.cos((t / PERIODS.c) * Math.PI * 2 * 1.3 + PHASES.c) * DRIFT,
+        },
+        d: {
+          x: BASE.d.x + Math.sin((t / PERIODS.d) * Math.PI * 2 + PHASES.d) * DRIFT,
+          y: BASE.d.y + Math.cos((t / PERIODS.d) * Math.PI * 2 * 1.3 + PHASES.d) * DRIFT,
+        },
+      });
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [prefersReduced]);
 
   const colors = isDark ? DARK : LIGHT;
 
