@@ -34,9 +34,14 @@ const BASE = {
 };
 
 // Different influence per point → organic, not uniform sliding
-const INFLUENCE = { a: 0.08, b: 0.16, c: 0.06, d: 0.04, e: 0.10 };
-const LERP_SPEED = 0.028;
+const INFLUENCE = { a: 0.18, b: 0.28, c: 0.14, d: 0.10, e: 0.22 };
+const LERP_SPEED = 0.07;
 const GRID_PX = 56; // grid cell size
+
+// Autonomous drift — each point orbits its base position on independent sine paths
+const PERIODS = { a: 11, b: 8, c: 14, d: 17, e: 10 } as const;
+const PHASES  = { a: 0, b: 2.1, c: 4.7, d: 1.3, e: 3.5 } as const;
+const DRIFT   = 0.13;
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -109,13 +114,18 @@ export default function HeroShader() {
       const c   = cursorRef.current;
       const cur = positionsRef.current;
 
-      // Lerp each gradient point toward its cursor-offset target
+      // Lerp each gradient point toward: base + autonomous drift + cursor nudge
+      const t = now / 1000;
+      const orb = (k: keyof typeof BASE) => ({
+        x: Math.sin((t / PERIODS[k]) * Math.PI * 2 + PHASES[k]) * DRIFT,
+        y: Math.cos((t / PERIODS[k]) * Math.PI * 2 * 1.3 + PHASES[k]) * DRIFT,
+      });
       positionsRef.current = {
-        a: { x: lerp(cur.a.x, BASE.a.x + (c.x - 0.5) * INFLUENCE.a, LERP_SPEED), y: lerp(cur.a.y, BASE.a.y + (c.y - 0.5) * INFLUENCE.a, LERP_SPEED) },
-        b: { x: lerp(cur.b.x, BASE.b.x + (c.x - 0.5) * INFLUENCE.b, LERP_SPEED), y: lerp(cur.b.y, BASE.b.y + (c.y - 0.5) * INFLUENCE.b, LERP_SPEED) },
-        c: { x: lerp(cur.c.x, BASE.c.x + (c.x - 0.5) * INFLUENCE.c, LERP_SPEED), y: lerp(cur.c.y, BASE.c.y + (c.y - 0.5) * INFLUENCE.c, LERP_SPEED) },
-        d: { x: lerp(cur.d.x, BASE.d.x + (c.x - 0.5) * INFLUENCE.d, LERP_SPEED), y: lerp(cur.d.y, BASE.d.y + (c.y - 0.5) * INFLUENCE.d, LERP_SPEED) },
-        e: { x: lerp(cur.e.x, BASE.e.x + (c.x - 0.5) * INFLUENCE.e, LERP_SPEED), y: lerp(cur.e.y, BASE.e.y + (c.y - 0.5) * INFLUENCE.e, LERP_SPEED) },
+        a: { x: lerp(cur.a.x, BASE.a.x + orb("a").x + (c.x - 0.5) * INFLUENCE.a, LERP_SPEED), y: lerp(cur.a.y, BASE.a.y + orb("a").y + (c.y - 0.5) * INFLUENCE.a, LERP_SPEED) },
+        b: { x: lerp(cur.b.x, BASE.b.x + orb("b").x + (c.x - 0.5) * INFLUENCE.b, LERP_SPEED), y: lerp(cur.b.y, BASE.b.y + orb("b").y + (c.y - 0.5) * INFLUENCE.b, LERP_SPEED) },
+        c: { x: lerp(cur.c.x, BASE.c.x + orb("c").x + (c.x - 0.5) * INFLUENCE.c, LERP_SPEED), y: lerp(cur.c.y, BASE.c.y + orb("c").y + (c.y - 0.5) * INFLUENCE.c, LERP_SPEED) },
+        d: { x: lerp(cur.d.x, BASE.d.x + orb("d").x + (c.x - 0.5) * INFLUENCE.d, LERP_SPEED), y: lerp(cur.d.y, BASE.d.y + orb("d").y + (c.y - 0.5) * INFLUENCE.d, LERP_SPEED) },
+        e: { x: lerp(cur.e.x, BASE.e.x + orb("e").x + (c.x - 0.5) * INFLUENCE.e, LERP_SPEED), y: lerp(cur.e.y, BASE.e.y + orb("e").y + (c.y - 0.5) * INFLUENCE.e, LERP_SPEED) },
       };
 
       // Flush to React state at max 12fps — prevents 60fps re-renders fighting GSAP/Lenis
@@ -180,16 +190,16 @@ export default function HeroShader() {
           colorE={colors.e} positionE={positions.e}
           smoothness={5}
         />
-        {/* Ribbon noise — screen blend: black contributes nothing, ribbon color adds bright streaks */}
+        {/* Grain noise — high frequency simplex mimics photographic grain */}
         <SimplexNoise
           colorA={colors.ribbon}
           colorB="#000000"
-          scale={2.8}
-          speed={prefersReduced ? 0 : 0.7}
-          balance={-20}
-          contrast={28}
+          scale={22}
+          speed={prefersReduced ? 0 : 6}
+          balance={-35}
+          contrast={55}
           blendMode="screen"
-          opacity={0.32}
+          opacity={0.28}
         />
         <Vignette color="#000000" intensity={0.45} radius={0.6} falloff={0.4} />
       </Shader>
