@@ -1,63 +1,72 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Shader, SimplexNoise, MultiPointGradient, CursorRipples, Vignette } from "shaders/react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Shader, SimplexNoise, MultiPointGradient, Vignette } from "shaders/react";
 
+// Tonal blues — structured so the mesh has readable direction (dark lower-left → light upper-right)
 const LIGHT = {
-  surface0: "#fcfffc",
-  noiseB:   "#1a3a6e",
-  a: "#18206f",
-  b: "#628be4",
-  c: "#7ec8e3",
-  d: "#a8c4f0",
+  a: "#5888c8",  // upper-right: medium-light blue
+  b: "#2a50a0",  // right-middle: medium blue
+  c: "#1e3d88",  // lower-right: medium-dark navy-blue
+  d: "#162060",  // lower-left: deep navy
+  e: "#3a68b0",  // upper-left: medium blue
+  ribbon: "#7aacdc",  // screen-blend ribbon: lighter blue streaks
 };
 
 const DARK = {
-  surface0: "#041007",
-  noiseB:   "#0d1f3c",
-  a: "#0f1854",
-  b: "#4a72cc",
-  c: "#3a8fa8",
-  d: "#6a9fd8",
+  a: "#2a5898",
+  b: "#1a3880",
+  c: "#102860",
+  d: "#060e28",
+  e: "#182848",
+  ribbon: "#3a68a8",
 };
 
+// Structured 2-column lattice → creates readable mesh transitions
+//   e ——————— a          (top row)
+//         b              (mid right, off-screen for edge fade)
+//   d ——————— c          (bottom row)
 const BASE = {
-  a: { x: 0.72, y: 0.18 },
-  b: { x: 0.95, y: 0.45 },
-  c: { x: 0.85, y: 0.82 },
-  d: { x: 0.65, y: 0.60 },
+  a: { x: 0.96, y: 0.08 },
+  b: { x: 1.06, y: 0.50 },
+  c: { x: 0.90, y: 0.88 },
+  d: { x: 0.62, y: 0.72 },
+  e: { x: 0.66, y: 0.16 },
 };
 
-const PERIODS = { a: 18, b: 22, c: 26, d: 30 } as const;
-const PHASES  = { a: 0, b: 2.1, c: 4.7, d: 1.3 } as const;
-const DRIFT   = 0.12;
+// Different influence per point → organic, not uniform sliding
+const INFLUENCE = { a: 0.08, b: 0.16, c: 0.06, d: 0.04, e: 0.10 };
+const LERP_SPEED = 0.028;
+const GRID_PX = 56; // grid cell size
+
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
 
 export default function HeroShader() {
   const [isDark, setIsDark]                 = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const [surface0, setSurface0]             = useState(() => {
-    const s0 = getComputedStyle(document.documentElement).getPropertyValue("--surface-0").trim();
-    return s0 || LIGHT.surface0;
-  });
   const [prefersReduced, setPrefersReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [isMd, setIsMd]                     = useState(() => window.matchMedia("(min-width: 768px)").matches);
   const [positions, setPositions]           = useState(BASE);
-  const rafRef                              = useRef<number>(0);
 
-  // Dark mode + CSS var resolution
+  // Animation state in refs — no React re-renders per tick
+  const cursorRef      = useRef({ x: 0.82, y: 0.45 });
+  const cursorMovedRef = useRef(false);
+  const positionsRef   = useRef({ ...BASE });
+  const rafRef         = useRef<number>(0);
+  const lastFlushRef   = useRef(0);
+
+  // Grid DOM refs — managed entirely outside React's reconciler
+  const baseGridRef     = useRef<HTMLDivElement>(null);
+  const enhancedGridRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => {
-      setIsDark(mq.matches);
-      const s0 = getComputedStyle(document.documentElement)
-        .getPropertyValue("--surface-0")
-        .trim();
-      setSurface0(s0 || (mq.matches ? DARK.surface0 : LIGHT.surface0));
-    };
+    const update = () => setIsDark(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Reduced motion
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
@@ -65,7 +74,6 @@ export default function HeroShader() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // Viewport breakpoint tracking (for mobile vs desktop mask behaviour)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
     const handler = (e: MediaQueryListEvent) => setIsMd(e.matches);
@@ -73,29 +81,64 @@ export default function HeroShader() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
+  // Cursor — ref only, never touches React state
+  useEffect(() => {
+    const handle = (e: MouseEvent) => {
+      cursorRef.current = { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight };
+      cursorMovedRef.current = true;
+    };
+    window.addEventListener("mousemove", handle, { passive: true });
+    return () => window.removeEventListener("mousemove", handle);
+  }, []);
+
+  // Initialize enhanced grid mask to off-screen so it starts hidden.
+  // maskImage is NEVER in the React style prop — only set via DOM here and in the rAF loop
+  // so React re-renders cannot clobber it.
+  useLayoutEffect(() => {
+    const offscreen = "radial-gradient(circle 0px at -200% -200%, black, transparent)";
+    if (enhancedGridRef.current) {
+      enhancedGridRef.current.style.maskImage = offscreen;
+      enhancedGridRef.current.style.setProperty("-webkit-mask-image", offscreen);
+    }
+  }, []);
+
   useEffect(() => {
     if (prefersReduced) return;
 
-    const tick = () => {
-      const t = performance.now() / 1000;
-      setPositions({
-        a: {
-          x: BASE.a.x + Math.sin((t / PERIODS.a) * Math.PI * 2 + PHASES.a) * DRIFT,
-          y: BASE.a.y + Math.cos((t / PERIODS.a) * Math.PI * 2 * 1.3 + PHASES.a) * DRIFT,
-        },
-        b: {
-          x: BASE.b.x + Math.sin((t / PERIODS.b) * Math.PI * 2 + PHASES.b) * DRIFT,
-          y: BASE.b.y + Math.cos((t / PERIODS.b) * Math.PI * 2 * 1.3 + PHASES.b) * DRIFT,
-        },
-        c: {
-          x: BASE.c.x + Math.sin((t / PERIODS.c) * Math.PI * 2 + PHASES.c) * DRIFT,
-          y: BASE.c.y + Math.cos((t / PERIODS.c) * Math.PI * 2 * 1.3 + PHASES.c) * DRIFT,
-        },
-        d: {
-          x: BASE.d.x + Math.sin((t / PERIODS.d) * Math.PI * 2 + PHASES.d) * DRIFT,
-          y: BASE.d.y + Math.cos((t / PERIODS.d) * Math.PI * 2 * 1.3 + PHASES.d) * DRIFT,
-        },
-      });
+    const tick = (now: number) => {
+      const c   = cursorRef.current;
+      const cur = positionsRef.current;
+
+      // Lerp each gradient point toward its cursor-offset target
+      positionsRef.current = {
+        a: { x: lerp(cur.a.x, BASE.a.x + (c.x - 0.5) * INFLUENCE.a, LERP_SPEED), y: lerp(cur.a.y, BASE.a.y + (c.y - 0.5) * INFLUENCE.a, LERP_SPEED) },
+        b: { x: lerp(cur.b.x, BASE.b.x + (c.x - 0.5) * INFLUENCE.b, LERP_SPEED), y: lerp(cur.b.y, BASE.b.y + (c.y - 0.5) * INFLUENCE.b, LERP_SPEED) },
+        c: { x: lerp(cur.c.x, BASE.c.x + (c.x - 0.5) * INFLUENCE.c, LERP_SPEED), y: lerp(cur.c.y, BASE.c.y + (c.y - 0.5) * INFLUENCE.c, LERP_SPEED) },
+        d: { x: lerp(cur.d.x, BASE.d.x + (c.x - 0.5) * INFLUENCE.d, LERP_SPEED), y: lerp(cur.d.y, BASE.d.y + (c.y - 0.5) * INFLUENCE.d, LERP_SPEED) },
+        e: { x: lerp(cur.e.x, BASE.e.x + (c.x - 0.5) * INFLUENCE.e, LERP_SPEED), y: lerp(cur.e.y, BASE.e.y + (c.y - 0.5) * INFLUENCE.e, LERP_SPEED) },
+      };
+
+      // Flush to React state at max 12fps — prevents 60fps re-renders fighting GSAP/Lenis
+      if (now - lastFlushRef.current >= 83) {
+        lastFlushRef.current = now;
+        setPositions({ ...positionsRef.current });
+      }
+
+      // Grid drift — direct DOM, zero React cost
+      const drift = (now / 1000) * 1.5;
+      const pos   = `${(drift % GRID_PX).toFixed(1)}px ${(drift % GRID_PX).toFixed(1)}px`;
+      if (baseGridRef.current)     baseGridRef.current.style.backgroundPosition = pos;
+      if (enhancedGridRef.current) enhancedGridRef.current.style.backgroundPosition = pos;
+
+      // Cursor-proximity grid reveal — pure DOM, no React
+      if (enhancedGridRef.current && cursorMovedRef.current) {
+        const cx   = `${(c.x * 100).toFixed(1)}%`;
+        const cy   = `${(c.y * 100).toFixed(1)}%`;
+        const mask = `radial-gradient(circle 180px at ${cx} ${cy}, black 0%, transparent 100%)`;
+        enhancedGridRef.current.style.maskImage = mask;
+        enhancedGridRef.current.style.setProperty("-webkit-mask-image", mask);
+      }
+
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -105,12 +148,21 @@ export default function HeroShader() {
 
   const colors = isDark ? DARK : LIGHT;
 
+  // Grid colors: black on light, white on dark
+  const gridBase     = isDark ? "rgba(255,255,255,0.055)" : "rgba(0,0,0,0.055)";
+  const gridEnhanced = isDark ? "rgba(255,255,255,0.22)"  : "rgba(0,0,0,0.22)";
+  const gridBg = (color: string) =>
+    `linear-gradient(${color} 1px, transparent 1px), linear-gradient(90deg, ${color} 1px, transparent 1px)`;
+
+  // Outer mask: radial oval — organic shape, no hard vertical line
   const wrapperStyle = useMemo<React.CSSProperties>(
     () =>
       isMd
         ? {
-            maskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
-            WebkitMaskImage: "linear-gradient(to right, transparent 0%, transparent 42%, black 68%)",
+            maskImage:
+              "radial-gradient(ellipse 72% 95% at 82% 50%, black 15%, rgba(0,0,0,0.55) 45%, transparent 75%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 72% 95% at 82% 50%, black 15%, rgba(0,0,0,0.55) 45%, transparent 75%)",
           }
         : { opacity: 0.08 },
     [isMd]
@@ -119,40 +171,50 @@ export default function HeroShader() {
   return (
     <div className="absolute inset-0" style={wrapperStyle}>
       <Shader className="absolute inset-0">
-        <SimplexNoise
-          colorA={surface0}
-          colorB={colors.noiseB}
-          scale={2.5}
-          speed={prefersReduced ? 0 : 0.4}
-          balance={-15}
-          contrast={8}
-        />
+        {/* Mesh gradient — 5 points in a 2-column lattice */}
         <MultiPointGradient
-          colorA={colors.a}
-          positionA={positions.a}
-          colorB={colors.b}
-          positionB={positions.b}
-          colorC={colors.c}
-          positionC={positions.c}
-          colorD={colors.d}
-          positionD={positions.d}
-          smoothness={2.5}
+          colorA={colors.a} positionA={positions.a}
+          colorB={colors.b} positionB={positions.b}
+          colorC={colors.c} positionC={positions.c}
+          colorD={colors.d} positionD={positions.d}
+          colorE={colors.e} positionE={positions.e}
+          smoothness={5}
+        />
+        {/* Ribbon noise — screen blend: black contributes nothing, ribbon color adds bright streaks */}
+        <SimplexNoise
+          colorA={colors.ribbon}
+          colorB="#000000"
+          scale={2.8}
+          speed={prefersReduced ? 0 : 0.7}
+          balance={-20}
+          contrast={28}
           blendMode="screen"
-          opacity={0.72}
+          opacity={0.32}
         />
-        <CursorRipples
-          intensity={prefersReduced ? 0 : 4}
-          decay={6}
-          radius={0.35}
-          chromaticSplit={0.5}
-        />
-        <Vignette
-          color={isDark ? DARK.surface0 : "#000000"}
-          intensity={0.45}
-          radius={0.6}
-          falloff={0.4}
-        />
+        <Vignette color="#000000" intensity={0.45} radius={0.6} falloff={0.4} />
       </Shader>
+
+      {/* Base gridlines: always visible, slow diagonal drift, pure CSS */}
+      <div
+        ref={baseGridRef}
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: gridBg(gridBase),
+          backgroundSize: `${GRID_PX}px ${GRID_PX}px`,
+        }}
+      />
+
+      {/* Enhanced gridlines: higher opacity, revealed only within cursor proximity.
+          maskImage is DOM-managed only — NOT in this style prop — so React
+          re-renders cannot reset it. backgroundPosition is also DOM-managed. */}
+      <div
+        ref={enhancedGridRef}
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: gridBg(gridEnhanced),
+          backgroundSize: `${GRID_PX}px ${GRID_PX}px`,
+        }}
+      />
     </div>
   );
 }
