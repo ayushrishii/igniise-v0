@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+const HeroShader = dynamic(() => import("./HeroShader"), { ssr: false });
 
 const LINE2 = "The kind that lasts is engineered.";
 const LINE2_WORDS = LINE2.split(" ");
@@ -23,7 +25,7 @@ export default function Hero() {
 
       if (prefersReduced) {
         gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current, scrollRef.current], { opacity: 1, y: 0 });
-        gsap.set(chars, { opacity: 1, y: 0 });
+        gsap.set(chars, { y: "0%" });
         gsap.set(ruleRef.current, { width: 48 });
         return;
       }
@@ -37,11 +39,11 @@ export default function Hero() {
         { y: "0%", duration: 0.85, ease: "power3.out" }
       );
 
-      // Line 2 — character-by-character, 350ms after line 1 finishes
+      // Line 2 — clip slide-down per character
       tl.fromTo(
         chars,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.025 },
+        { y: "-110%" },
+        { y: "0%", duration: 0.65, ease: "power3.out", stagger: 0.03 },
         "+=0.25"
       );
 
@@ -68,6 +70,8 @@ export default function Hero() {
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
       style={{ padding: "96px clamp(48px, 8vw, 120px) 0" }}
     >
+      <HeroShader />
+
       {/* Secondary blue radial — bottom right, very subtle */}
       <div
         aria-hidden="true"
@@ -105,10 +109,14 @@ export default function Hero() {
                       return (
                         <span
                           key={i}
-                          ref={(el) => { if (el) line2Ref.current[i] = el; }}
-                          style={{ display: "inline-block", opacity: 0 }}
+                          style={{ display: "inline-block", clipPath: "inset(0 -0.25em -0.2em 0)", verticalAlign: "bottom" }}
                         >
-                          {char}
+                          <span
+                            ref={(el) => { if (el) line2Ref.current[i] = el; }}
+                            style={{ display: "inline-block", transform: "translateY(-110%)" }}
+                          >
+                            {char}
+                          </span>
                         </span>
                       );
                     })}
