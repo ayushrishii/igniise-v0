@@ -117,7 +117,7 @@ export default function HeroShader() {
   );
 
   return (
-    <div className="absolute inset-0 -z-10" style={wrapperStyle}>
+    <div className="absolute inset-0" style={wrapperStyle}>
       <Shader className="absolute inset-0">
         <SimplexNoise
           colorA={surface0}
