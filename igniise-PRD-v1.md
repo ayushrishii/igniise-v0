@@ -152,6 +152,8 @@ igniise.com/
 - Minimal but intentional use of data visualization — only when a chart communicates something the text cannot. No charts for decoration.
 - Each read ends with the igniise signature: *"igniise — Not managed. Engineered."*
 
+**Per-article image (added 2026-05-24).** Each intelligence article supports an optional image (`IntelligenceMeta.image = { src: string; alt: string }`) displayed in card listings (home preview + /intelligence index). The card accordion design (see `docs/superpowers/specs/2026-05-24-card-accordion-and-horizon-transition-design.md`) uses the image as both a small thumbnail (collapsed state) and a panel-filling visual (expanded state). The CMS phase must require authors to upload an image and provide alt text for every article. Recommended source: 1600×1200 (4:3) or wider, ≤200KB after optimization.
+
 ### 4.4 — Data Integration (Nowcast Engine)
 
 **Purpose:** Power the intelligence reads with real-time economic data.

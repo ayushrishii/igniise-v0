@@ -250,3 +250,14 @@ igniise-PRD-v1.md      — Full product requirements document
   - Grid highlight on cursor proximity (mask-image radial reveal)
   - Full dark/light mode and reduced motion support
 - Dynamically imported HeroShader in Hero.tsx with `ssr: false`
+
+### 2026-05-24 (session 2)
+- Designed + implemented intelligence card accordion (hover/tap reveals image + excerpt)
+- Designed + implemented hero→thesis horizon transition (scroll-driven line that becomes the section divider)
+- Added optional `image` field to `IntelligenceMeta`; populated 3 placeholder images
+- Extended `FadeIn` with optional `rise` prop
+- Removed `border-t` from ThesisBlock — horizon line is now the permanent divider
+- Spec: `docs/superpowers/specs/2026-05-24-card-accordion-and-horizon-transition-design.md`
+- Plan: `docs/superpowers/plans/2026-05-24-card-accordion-and-horizon-transition.md`
+
+**CMS image requirement** — The future content pipeline phase must support a per-article image upload, populating `IntelligenceMeta.image = { src, alt }`. Authors should be required to provide both `src` and `alt`. Recommended source dimensions: 1600×1200 (4:3) or wider; rendered card crops via `object-fit: cover`.
