@@ -15,6 +15,7 @@ export default function Hero() {
   const ctasRef   = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const shaderFadeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,11 +103,24 @@ export default function Hero() {
         },
       });
 
+      const shaderTween = gsap.to(shaderFadeRef.current, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "top+=50% top",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+
       cleanup = () => {
         parallaxTween.scrollTrigger?.kill();
         indicatorTween.scrollTrigger?.kill();
+        shaderTween.scrollTrigger?.kill();
         parallaxTween.kill();
         indicatorTween.kill();
+        shaderTween.kill();
       };
     })();
 
@@ -118,7 +132,9 @@ export default function Hero() {
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
       style={{ padding: "96px clamp(48px, 8vw, 120px) 0" }}
     >
-      <HeroShader />
+      <div ref={shaderFadeRef} className="absolute inset-0">
+        <HeroShader />
+      </div>
 
       {/* Secondary blue radial — bottom right, very subtle */}
       <div
