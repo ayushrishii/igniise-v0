@@ -10,6 +10,10 @@ const metadata: IntelligenceMeta[] = [
     excerpt:
       "Most of that noise is diagnostic. It tells you the patient has a fever. It does not tell you which organ is failing.",
     readTime: 5,
+    image: {
+      src: "/intelligence/strait-spread.jpg",
+      alt: "Abstract geometric lines suggesting cartographic structure",
+    },
   },
   {
     slug: "signal-brief-fed-pivot-architecture",
@@ -20,6 +24,10 @@ const metadata: IntelligenceMeta[] = [
     excerpt:
       "Everyone is watching the rate. Nobody is watching what the rate does to the structure holding their wealth together.",
     readTime: 3,
+    image: {
+      src: "/intelligence/fed-pivot.jpg",
+      alt: "Abstract macro data texture in muted blue",
+    },
   },
   {
     slug: "structural-alert-family-governance-failure-modes",
@@ -30,6 +38,10 @@ const metadata: IntelligenceMeta[] = [
     excerpt:
       "Wealth doesn't dissipate because markets move against you. It dissipates because the governance structure was never designed to survive a transition.",
     readTime: 6,
+    image: {
+      src: "/intelligence/governance.jpg",
+      alt: "Architectural facade in muted tones suggesting structural rigor",
+    },
   },
 ];
 
