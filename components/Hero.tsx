@@ -73,6 +73,10 @@ export default function Hero() {
     if (prefersReduced) return;
 
     let cleanup: (() => void) | undefined;
+    // Indicator fade tween is deferred until after the entrance animation completes
+    // (~2.8s); otherwise the scroll-driven opacity scrub conflicts with the entrance
+    // tween that fades the indicator in from 0 → 1.
+    const ENTRANCE_BUDGET_MS = 3000;
 
     (async () => {
       const { gsap } = await import("gsap");
@@ -90,17 +94,7 @@ export default function Hero() {
           start: "top top",
           end: "bottom top",
           scrub: 0.5,
-        },
-      });
-
-      const indicatorTween = gsap.to(scrollRef.current, {
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroSection,
-          start: "top top",
-          end: "top+=25% top",
-          scrub: 0.5,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -115,12 +109,27 @@ export default function Hero() {
         },
       });
 
+      let indicatorTween: ReturnType<typeof gsap.to> | null = null;
+      const indicatorTimer = window.setTimeout(() => {
+        indicatorTween = gsap.to(scrollRef.current, {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroSection,
+            start: "top top",
+            end: "top+=25% top",
+            scrub: 0.5,
+          },
+        });
+      }, ENTRANCE_BUDGET_MS);
+
       cleanup = () => {
+        window.clearTimeout(indicatorTimer);
         parallaxTween.scrollTrigger?.kill();
-        indicatorTween.scrollTrigger?.kill();
+        indicatorTween?.scrollTrigger?.kill();
         shaderTween.scrollTrigger?.kill();
         parallaxTween.kill();
-        indicatorTween.kill();
+        indicatorTween?.kill();
         shaderTween.kill();
       };
     })();

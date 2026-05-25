@@ -162,8 +162,8 @@
     transition: grid-template-rows 520ms var(--ease-igniise);
   }
 
+  /* State-driven (data-open) + keyboard (focus-within) — always on */
   .intelligence-card[data-open="true"] .intelligence-card-panel,
-  .intelligence-card:hover .intelligence-card-panel,
   .intelligence-card:focus-within .intelligence-card-panel {
     grid-template-rows: 1fr;
   }
@@ -173,7 +173,6 @@
     transition: opacity 240ms var(--ease-igniise);
   }
   .intelligence-card[data-open="true"] .intelligence-card-thumb,
-  .intelligence-card:hover .intelligence-card-thumb,
   .intelligence-card:focus-within .intelligence-card-thumb {
     opacity: 0;
     pointer-events: none;
@@ -185,7 +184,6 @@
     transition: clip-path 520ms var(--ease-igniise) 60ms;
   }
   .intelligence-card[data-open="true"] .intelligence-card-excerpt,
-  .intelligence-card:hover .intelligence-card-excerpt,
   .intelligence-card:focus-within .intelligence-card-excerpt {
     clip-path: inset(0 0 0% 0);
   }
@@ -196,13 +194,11 @@
     transition: opacity 200ms linear 320ms;
   }
   .intelligence-card[data-open="true"] .intelligence-card-read,
-  .intelligence-card:hover .intelligence-card-read,
   .intelligence-card:focus-within .intelligence-card-read {
     opacity: 1;
   }
   /* Override link-sweep group-hover so the Read link underline only fires on
-     direct hover of the link itself — not the whole card hover (which would
-     draw the underline while Read → is still invisible). */
+     direct hover of the link itself — not the whole card hover. */
   .group:hover .intelligence-card-read.link-sweep::after {
     transform: scaleX(0);
   }
@@ -216,9 +212,28 @@
     transition: opacity 520ms var(--ease-igniise);
   }
   .intelligence-card[data-open="true"] .intelligence-card-expanded-image,
-  .intelligence-card:hover .intelligence-card-expanded-image,
   .intelligence-card:focus-within .intelligence-card-expanded-image {
     opacity: 1;
+  }
+
+  /* Hover-only — gated on devices that actually have hover (excludes touch) */
+  @media (hover: hover) {
+    .intelligence-card:hover .intelligence-card-panel {
+      grid-template-rows: 1fr;
+    }
+    .intelligence-card:hover .intelligence-card-thumb {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intelligence-card:hover .intelligence-card-excerpt {
+      clip-path: inset(0 0 0% 0);
+    }
+    .intelligence-card:hover .intelligence-card-read {
+      opacity: 1;
+    }
+    .intelligence-card:hover .intelligence-card-expanded-image {
+      opacity: 1;
+    }
   }
 
   /* Reduced motion: card is always expanded, no transitions */
