@@ -157,8 +157,11 @@
 
 /* ─── Intelligence accordion card ───────────────────────── */
 @layer base {
-  /* Smooth panel height via grid-rows trick */
+  /* Smooth panel height via grid-rows trick — initial state set here (not
+     via Tailwind utility) so it stays in the base layer alongside the hover
+     rules. */
   .intelligence-card-panel {
+    grid-template-rows: 0fr;
     transition: grid-template-rows 520ms var(--ease-igniise);
   }
 

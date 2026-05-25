@@ -135,8 +135,12 @@ export default function IntelligenceCard({
           </div>
         </div>
 
-        {/* Expandable panel: grid-rows trick for smooth height animation */}
-        <div className="intelligence-card-panel grid grid-rows-[0fr] overflow-hidden">
+        {/* Expandable panel: grid-rows trick for smooth height animation.
+            Initial grid-template-rows is set in CSS (.intelligence-card-panel)
+            so it lives in the base layer and can be overridden by the
+            :hover / :focus-within / [data-open] rules without fighting a
+            Tailwind utility-layer class. */}
+        <div className="intelligence-card-panel grid overflow-hidden">
           <div className="min-h-0">
             <div className="pt-6 flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:items-start">
               {/* Excerpt + Read link */}

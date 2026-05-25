@@ -14,7 +14,6 @@ export default function Hero() {
   const ruleRef   = useRef<HTMLDivElement>(null);
   const descRef   = useRef<HTMLParagraphElement>(null);
   const ctasRef   = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const shaderFadeRef = useRef<HTMLDivElement>(null);
 
@@ -27,7 +26,7 @@ export default function Hero() {
       const chars = line2Ref.current.filter(Boolean);
 
       if (prefersReduced) {
-        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current, scrollRef.current], { opacity: 1, y: 0 });
+        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current], { opacity: 1, y: 0 });
         gsap.set(chars, { y: "0%" });
         gsap.set(ruleRef.current, { width: 48 });
         return;
@@ -58,9 +57,9 @@ export default function Hero() {
         "-=0.4"
       );
 
-      // Descriptor + CTAs + scroll fade in
+      // Descriptor + CTAs fade in
       tl.fromTo(
-        [descRef.current, ctasRef.current, scrollRef.current],
+        [descRef.current, ctasRef.current],
         { opacity: 0, y: 8 },
         { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 },
         "-=0.4"
@@ -73,10 +72,6 @@ export default function Hero() {
     if (prefersReduced) return;
 
     let cleanup: (() => void) | undefined;
-    // Indicator fade tween is deferred until after the entrance animation completes
-    // (~2.8s); otherwise the scroll-driven opacity scrub conflicts with the entrance
-    // tween that fades the indicator in from 0 → 1.
-    const ENTRANCE_BUDGET_MS = 3000;
 
     (async () => {
       const { gsap } = await import("gsap");
@@ -109,27 +104,10 @@ export default function Hero() {
         },
       });
 
-      let indicatorTween: ReturnType<typeof gsap.to> | null = null;
-      const indicatorTimer = window.setTimeout(() => {
-        indicatorTween = gsap.to(scrollRef.current, {
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroSection,
-            start: "top top",
-            end: "top+=25% top",
-            scrub: 0.5,
-          },
-        });
-      }, ENTRANCE_BUDGET_MS);
-
       cleanup = () => {
-        window.clearTimeout(indicatorTimer);
         parallaxTween.scrollTrigger?.kill();
-        indicatorTween?.scrollTrigger?.kill();
         shaderTween.scrollTrigger?.kill();
         parallaxTween.kill();
-        indicatorTween?.kill();
         shaderTween.kill();
       };
     })();
@@ -243,27 +221,6 @@ export default function Hero() {
             The Thesis <span aria-hidden="true">→</span>
           </Link>
         </div>
-      </div>
-
-      {/* Scroll indicator — hidden on mobile */}
-      <div
-        ref={scrollRef}
-        className="hidden md:flex flex-col items-center gap-3 pb-10 pt-8"
-        style={{ opacity: 0 }}
-      >
-        <div
-          style={{
-            width: "1px",
-            height: "40px",
-            background: "linear-gradient(to bottom, var(--accent), transparent)",
-          }}
-        />
-        <span
-          className="font-sans text-[9px] tracking-[0.25em] uppercase text-text-faint"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          Scroll
-        </span>
       </div>
 
       <HorizonDivider triggerSelector="#hero-section" />
