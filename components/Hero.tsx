@@ -2,6 +2,7 @@
 import { useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import HorizonDivider from "./HorizonDivider";
 const HeroShader = dynamic(() => import("./HeroShader"), { ssr: false });
 
 const LINE2 = "The kind that lasts is engineered.";
@@ -129,6 +130,7 @@ export default function Hero() {
 
   return (
     <section
+      id="hero-section"
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
       style={{ padding: "96px clamp(48px, 8vw, 120px) 0" }}
     >
@@ -254,6 +256,8 @@ export default function Hero() {
           Scroll
         </span>
       </div>
+
+      <HorizonDivider triggerSelector="#hero-section" />
     </section>
   );
 }
