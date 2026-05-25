@@ -1,4 +1,5 @@
 # Card Accordion + Hero→Thesis Horizon Transition — Design Spec
+
 _Date: 2026-05-24_
 
 ## Overview
@@ -75,13 +76,13 @@ Read →                                      └─────────┘
 
 One continuous gesture, ~520ms, `var(--ease-igniise)` (`cubic-bezier(0.16, 1, 0.3, 1)`):
 
-| Channel | From | To | Easing | Duration |
-|---|---|---|---|---|
-| Panel height | collapsed (auto, title-row only) | expanded (auto, includes excerpt + image column) | `--ease-igniise` | 520ms |
-| Image wrapper height | 52px (or 72px featured) | 100% of expanded panel height | `--ease-igniise` | 520ms |
-| Image wrapper width | 52px (or 72px featured) | 38% of card width | `--ease-igniise` | 520ms |
-| Excerpt | `clip-path: inset(0 0 100% 0)` (hidden, wipe from top) | `clip-path: inset(0 0 0% 0)` | `--ease-igniise` | 520ms, 60ms delay |
-| `Read →` link | `opacity: 0` | `opacity: 1` | `linear` | 200ms, 320ms delay |
+| Channel              | From                                                     | To                                               | Easing             | Duration           |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------ | ------------------ | ------------------ |
+| Panel height         | collapsed (auto, title-row only)                         | expanded (auto, includes excerpt + image column) | `--ease-igniise` | 520ms              |
+| Image wrapper height | 52px (or 72px featured)                                  | 100% of expanded panel height                    | `--ease-igniise` | 520ms              |
+| Image wrapper width  | 52px (or 72px featured)                                  | 38% of card width                                | `--ease-igniise` | 520ms              |
+| Excerpt              | `clip-path: inset(0 0 100% 0)` (hidden, wipe from top) | `clip-path: inset(0 0 0% 0)`                   | `--ease-igniise` | 520ms, 60ms delay  |
+| `Read →` link     | `opacity: 0`                                           | `opacity: 1`                                   | `linear`         | 200ms, 320ms delay |
 
 Reverse animation on hover-out / tap-outside uses the same easing and durations.
 
@@ -89,11 +90,11 @@ Use CSS transitions where possible (height + width on a `grid-template-rows: 0fr
 
 ## Click / Tap Behavior
 
-| Surface | Desktop | Mobile (touch) |
-|---|---|---|
-| Card body | navigate to `/intelligence/[slug]` | toggle expand/collapse |
-| `Read →` link inside expanded panel | navigate (same target) | navigate |
-| Outside the card | nothing | collapse open card if any |
+| Surface                                | Desktop                              | Mobile (touch)            |
+| -------------------------------------- | ------------------------------------ | ------------------------- |
+| Card body                              | navigate to `/intelligence/[slug]` | toggle expand/collapse    |
+| `Read →` link inside expanded panel | navigate (same target)               | navigate                  |
+| Outside the card                       | nothing                              | collapse open card if any |
 
 Detect touch via `(hover: none)` media query — not user agent sniffing.
 
@@ -134,11 +135,11 @@ export interface IntelligenceMeta {
 
 Three placeholders, one per existing article, in `public/intelligence/`:
 
-| Slug | Image | Theme |
-|---|---|---|
-| `the-architecture-read-strait-spread-structure` | `strait-spread.jpg` | abstract geometric / cartographic |
-| `signal-brief-fed-pivot-architecture` | `fed-pivot.jpg` | macro / data texture |
-| `structural-alert-family-governance-failure-modes` | `governance.jpg` | architectural / structural |
+| Slug                                                 | Image                 | Theme                             |
+| ---------------------------------------------------- | --------------------- | --------------------------------- |
+| `the-architecture-read-strait-spread-structure`    | `strait-spread.jpg` | abstract geometric / cartographic |
+| `signal-brief-fed-pivot-architecture`              | `fed-pivot.jpg`     | macro / data texture              |
+| `structural-alert-family-governance-failure-modes` | `governance.jpg`    | architectural / structural        |
 
 Source: use license-clean abstract images (Unsplash or similar). 1200×900 (4:3), JPEG ~85%, optimized to <120KB each. Final selection deferred to implementation.
 
@@ -258,12 +259,14 @@ Already wired in `SmoothScroll.tsx` — `lenis.on("scroll", ScrollTrigger.update
 ## Files Affected
 
 **New:**
+
 - `components/HorizonDivider.tsx` — horizon line component
 - `public/intelligence/strait-spread.jpg`
 - `public/intelligence/fed-pivot.jpg`
 - `public/intelligence/governance.jpg`
 
 **Modified:**
+
 - `components/IntelligenceCard.tsx` — full rebuild for accordion
 - `components/IntelligencePreview.tsx` — pass `image` prop, possibly minor styling
 - `app/intelligence/page.tsx` — pass `image` prop
