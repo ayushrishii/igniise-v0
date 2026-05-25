@@ -5,6 +5,7 @@ interface FadeInProps {
   children: React.ReactNode;
   delay?: number;
   threshold?: number;
+  rise?: number; // optional translateY in px (e.g., 40 to rise from 40px below)
   as?: keyof React.JSX.IntrinsicElements;
   className?: string;
 }
@@ -13,6 +14,7 @@ export default function FadeIn({
   children,
   delay = 0,
   threshold = 0.85,
+  rise = 0,
   as: Tag = "div",
   className = "",
 }: FadeInProps) {
@@ -25,6 +27,7 @@ export default function FadeIn({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.style.clipPath = "inset(0 0 0% 0)";
       el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
       return;
     }
 
@@ -38,10 +41,15 @@ export default function FadeIn({
       const ctx = gsap.context(() => {
         gsap.fromTo(
           el,
-          { clipPath: "inset(0 0 100% 0)", opacity: 1 },
+          {
+            clipPath: "inset(0 0 100% 0)",
+            opacity: 1,
+            y: rise,
+          },
           {
             clipPath: "inset(0 0 0% 0)",
             opacity: 1,
+            y: 0,
             duration: 0.7,
             delay,
             ease: "power3.out",
@@ -57,8 +65,22 @@ export default function FadeIn({
     })();
 
     return () => revert?.();
-  }, [delay, threshold]);
+  }, [delay, threshold, rise]);
+
+  const style: React.CSSProperties = {
+    clipPath: "inset(0 0 100% 0)",
+  };
+  if (rise) {
+    style.transform = `translateY(${rise}px)`;
+  }
+
+  const props = {
+    ref,
+    className,
+    style,
+    children,
+  };
 
   // @ts-expect-error — dynamic tag with forwarded ref
-  return <Tag ref={ref} className={className} style={{ clipPath: "inset(0 0 100% 0)" }}>{children}</Tag>;
+  return <Tag {...props} />;
 }
