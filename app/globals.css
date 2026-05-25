@@ -155,6 +155,85 @@
   }
 }
 
+/* ─── Intelligence accordion card ───────────────────────── */
+@layer base {
+  /* Smooth panel height via grid-rows trick */
+  .intelligence-card-panel {
+    transition: grid-template-rows 520ms var(--ease-igniise);
+  }
+
+  .intelligence-card[data-open="true"] .intelligence-card-panel,
+  .intelligence-card:hover .intelligence-card-panel,
+  .intelligence-card:focus-within .intelligence-card-panel {
+    grid-template-rows: 1fr;
+  }
+
+  /* Thumbnail fades out as the expanded image fades in */
+  .intelligence-card-thumb {
+    transition: opacity 240ms var(--ease-igniise);
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-thumb,
+  .intelligence-card:hover .intelligence-card-thumb,
+  .intelligence-card:focus-within .intelligence-card-thumb {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Excerpt wipes in from top via clip-path */
+  .intelligence-card-excerpt {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 520ms var(--ease-igniise) 60ms;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-excerpt,
+  .intelligence-card:hover .intelligence-card-excerpt,
+  .intelligence-card:focus-within .intelligence-card-excerpt {
+    clip-path: inset(0 0 0% 0);
+  }
+
+  /* Read link fades in with extra delay */
+  .intelligence-card-read {
+    opacity: 0;
+    transition: opacity 200ms linear 320ms;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-read,
+  .intelligence-card:hover .intelligence-card-read,
+  .intelligence-card:focus-within .intelligence-card-read {
+    opacity: 1;
+  }
+
+  /* Expanded image fades in */
+  .intelligence-card-expanded-image {
+    opacity: 0;
+    transition: opacity 520ms var(--ease-igniise);
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-expanded-image,
+  .intelligence-card:hover .intelligence-card-expanded-image,
+  .intelligence-card:focus-within .intelligence-card-expanded-image {
+    opacity: 1;
+  }
+
+  /* Reduced motion: card is always expanded, no transitions */
+  @media (prefers-reduced-motion: reduce) {
+    .intelligence-card-panel {
+      grid-template-rows: 1fr !important;
+      transition: none !important;
+    }
+    .intelligence-card-thumb {
+      opacity: 0 !important;
+      transition: none !important;
+    }
+    .intelligence-card-expanded-image,
+    .intelligence-card-read {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+    .intelligence-card-excerpt {
+      clip-path: none !important;
+      transition: none !important;
+    }
+  }
+}
+
 /* ─── Base resets ───────────────────────────────────────── */
 *,
 *::before,
