@@ -83,7 +83,7 @@ export default function IntelligenceCard({
         href={`/intelligence/${slug}`}
         onClick={onCardClick}
         aria-expanded={open}
-        className="block py-8 data-[featured=true]:py-10"
+        className={`block ${featured ? "py-10" : "py-8"}`}
       >
         {/* Metadata strip */}
         <div className="flex flex-wrap items-center gap-3 mb-4">
