@@ -20,6 +20,7 @@ export default function IntelligenceCard({
   featured = false,
 }: IntelligenceCardProps) {
   const [isTouch, setIsTouch] = useState(false);
+  const [isReduced, setIsReduced] = useState(false);
   const [open, setOpen] = useState(false);
   const articleRef = useRef<HTMLElement>(null);
 
@@ -29,7 +30,7 @@ export default function IntelligenceCard({
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
       setIsTouch(touchMq.matches);
-      // Reduced motion → permanently open, regardless of touch/hover
+      setIsReduced(reducedMq.matches);
       if (reducedMq.matches) setOpen(true);
     };
     update();
@@ -59,14 +60,14 @@ export default function IntelligenceCard({
 
   const onCardClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!isTouch) return; // desktop: native navigation
+      if (!isTouch || isReduced) return; // desktop: native navigation; reduced-motion: card is always open, never toggle
       const target = e.target as Element | null;
       // Read → tap navigates normally; everything else toggles
       if (target?.closest("[data-read-link]")) return;
       e.preventDefault();
       setOpen((o) => !o);
     },
-    [isTouch]
+    [isTouch, isReduced]
   );
 
   const thumbSize = featured ? 72 : 52;
@@ -124,6 +125,7 @@ export default function IntelligenceCard({
                 alt={image.alt}
                 width={1600}
                 height={1200}
+                sizes={featured ? "72px" : "52px"}
                 className="w-full h-full object-cover object-center"
                 priority={featured}
               />
@@ -136,9 +138,9 @@ export default function IntelligenceCard({
         {/* Expandable panel: grid-rows trick for smooth height animation */}
         <div className="intelligence-card-panel grid grid-rows-[0fr] overflow-hidden">
           <div className="min-h-0">
-            <div className="pt-6 grid grid-cols-[1fr_auto] gap-8 items-start">
+            <div className="pt-6 flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,auto)] md:items-start">
               {/* Excerpt + Read link */}
-              <div className="flex flex-col gap-6 max-w-reader">
+              <div className="flex flex-col gap-6 max-w-reader order-2 md:order-1">
                 <p className="intelligence-card-excerpt font-serif text-[15px] text-text-muted leading-[1.7] text-left">
                   {excerpt}
                 </p>
@@ -150,14 +152,15 @@ export default function IntelligenceCard({
                 </span>
               </div>
 
-              {/* Expanded image */}
+              {/* Expanded image: full-width on mobile, right column on md+ */}
               <div
-                className="intelligence-card-expanded-image overflow-hidden"
-                style={{
-                  width: `${expandedImageWidthPct}%`,
-                  minWidth: "260px",
-                  aspectRatio: "4 / 3",
-                }}
+                className="intelligence-card-expanded-image overflow-hidden order-1 md:order-2 w-full md:w-[var(--exp-w)]"
+                style={
+                  {
+                    "--exp-w": `${expandedImageWidthPct}%`,
+                    aspectRatio: "4 / 3",
+                  } as React.CSSProperties
+                }
               >
                 {image ? (
                   <Image
@@ -165,6 +168,7 @@ export default function IntelligenceCard({
                     alt=""
                     width={1600}
                     height={1200}
+                    sizes={`(min-width: 768px) ${expandedImageWidthPct}vw, 100vw`}
                     className="w-full h-full object-cover object-center"
                   />
                 ) : (
