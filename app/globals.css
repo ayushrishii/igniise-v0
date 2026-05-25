@@ -200,6 +200,15 @@
   .intelligence-card:focus-within .intelligence-card-read {
     opacity: 1;
   }
+  /* Override link-sweep group-hover so the Read link underline only fires on
+     direct hover of the link itself — not the whole card hover (which would
+     draw the underline while Read → is still invisible). */
+  .group:hover .intelligence-card-read.link-sweep::after {
+    transform: scaleX(0);
+  }
+  .intelligence-card-read.link-sweep:hover::after {
+    transform: scaleX(1);
+  }
 
   /* Expanded image fades in */
   .intelligence-card-expanded-image {
