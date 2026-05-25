@@ -124,7 +124,7 @@ export default function IntelligenceCard({
                 alt={image.alt}
                 width={1600}
                 height={1200}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
                 priority={featured}
               />
             ) : (
@@ -165,7 +165,7 @@ export default function IntelligenceCard({
                     alt=""
                     width={1600}
                     height={1200}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                   />
                 ) : (
                   <FallbackImage />
