@@ -14,6 +14,7 @@ export default function Hero() {
   const descRef   = useRef<HTMLParagraphElement>(null);
   const ctasRef   = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +66,53 @@ export default function Hero() {
     })();
   }, []);
 
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    let cleanup: (() => void) | undefined;
+
+    (async () => {
+      const { gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
+
+      const heroSection = contentRef.current?.parentElement;
+      if (!heroSection) return;
+
+      const parallaxTween = gsap.to(contentRef.current, {
+        y: () => -heroSection.offsetHeight * 0.5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+
+      const indicatorTween = gsap.to(scrollRef.current, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "top top",
+          end: "top+=25% top",
+          scrub: 0.5,
+        },
+      });
+
+      cleanup = () => {
+        parallaxTween.scrollTrigger?.kill();
+        indicatorTween.scrollTrigger?.kill();
+        parallaxTween.kill();
+        indicatorTween.kill();
+      };
+    })();
+
+    return () => cleanup?.();
+  }, []);
+
   return (
     <section
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
@@ -85,7 +133,10 @@ export default function Hero() {
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-start gap-7 max-w-[820px] flex-1 justify-center">
+      <div
+        ref={contentRef}
+        className="relative z-10 flex flex-col items-start gap-7 max-w-[820px] flex-1 justify-center"
+      >
         {/* Headline */}
         <div className="flex flex-col gap-1 w-full">
           {/* Line 1 — Space Grotesk 300 */}
