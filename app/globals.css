@@ -157,28 +157,81 @@
 
 /* ─── Intelligence accordion card ───────────────────────── */
 @layer base {
-  /* Smooth panel height via grid-rows trick — initial state set here (not
-     via Tailwind utility) so it stays in the base layer alongside the hover
-     rules. */
+  /* Card background tints on expand — gives the panel a clear visual identity */
+  .intelligence-card {
+    transition: background-color 520ms var(--ease-igniise);
+  }
+  .intelligence-card[data-open="true"],
+  .intelligence-card:focus-within {
+    background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent);
+  }
+
+  /* Title area: pr reserves room for the image; grows on expand */
+  .intelligence-card-title-area {
+    padding-right: 64px;
+    min-height: 52px;
+    transition: padding-right 520ms var(--ease-igniise),
+                min-height 520ms var(--ease-igniise);
+  }
+  .intelligence-card[data-featured="true"] .intelligence-card-title-area {
+    padding-right: 84px;
+    min-height: 72px;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-title-area,
+  .intelligence-card:focus-within .intelligence-card-title-area {
+    padding-right: calc(40% + 16px);
+  }
+  .intelligence-card[data-featured="true"][data-open="true"] .intelligence-card-title-area,
+  .intelligence-card[data-featured="true"]:focus-within .intelligence-card-title-area {
+    padding-right: calc(44% + 16px);
+  }
+
+  /* Image — single element that grows from thumb to panel image,
+     anchored at top-right. */
+  .intelligence-card-image {
+    width: 52px;
+    height: 52px;
+    transition: width 520ms var(--ease-igniise),
+                height 520ms var(--ease-igniise);
+    z-index: 1;
+  }
+  .intelligence-card[data-featured="true"] .intelligence-card-image {
+    width: 72px;
+    height: 72px;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-image,
+  .intelligence-card:focus-within .intelligence-card-image {
+    width: 40%;
+    height: 220px;
+  }
+  .intelligence-card[data-featured="true"][data-open="true"] .intelligence-card-image,
+  .intelligence-card[data-featured="true"]:focus-within .intelligence-card-image {
+    width: 44%;
+    height: 260px;
+  }
+
+  /* Panel — grid-rows trick for smooth height animation */
   .intelligence-card-panel {
     grid-template-rows: 0fr;
     transition: grid-template-rows 520ms var(--ease-igniise);
   }
-
-  /* State-driven (data-open) + keyboard (focus-within) — always on */
   .intelligence-card[data-open="true"] .intelligence-card-panel,
   .intelligence-card:focus-within .intelligence-card-panel {
     grid-template-rows: 1fr;
   }
 
-  /* Thumbnail fades out as the expanded image fades in */
-  .intelligence-card-thumb {
-    transition: opacity 240ms var(--ease-igniise);
+  /* Content reserves right padding so excerpt doesn't slide under the image */
+  .intelligence-card-content {
+    padding-right: 0;
+    transition: padding-right 520ms var(--ease-igniise);
   }
-  .intelligence-card[data-open="true"] .intelligence-card-thumb,
-  .intelligence-card:focus-within .intelligence-card-thumb {
-    opacity: 0;
-    pointer-events: none;
+  .intelligence-card[data-open="true"] .intelligence-card-content,
+  .intelligence-card:focus-within .intelligence-card-content {
+    padding-right: calc(40% + 16px);
+  }
+  .intelligence-card[data-featured="true"][data-open="true"] .intelligence-card-content,
+  .intelligence-card[data-featured="true"]:focus-within .intelligence-card-content {
+    padding-right: calc(44% + 16px);
   }
 
   /* Excerpt wipes in from top via clip-path */
@@ -200,8 +253,7 @@
   .intelligence-card:focus-within .intelligence-card-read {
     opacity: 1;
   }
-  /* Override link-sweep group-hover so the Read link underline only fires on
-     direct hover of the link itself — not the whole card hover. */
+  /* Read-link underline fires on direct hover only, not group hover */
   .group:hover .intelligence-card-read.link-sweep::after {
     transform: scaleX(0);
   }
@@ -209,24 +261,33 @@
     transform: scaleX(1);
   }
 
-  /* Expanded image fades in */
-  .intelligence-card-expanded-image {
-    opacity: 0;
-    transition: opacity 520ms var(--ease-igniise);
-  }
-  .intelligence-card[data-open="true"] .intelligence-card-expanded-image,
-  .intelligence-card:focus-within .intelligence-card-expanded-image {
-    opacity: 1;
-  }
-
-  /* Hover-only — gated on devices that actually have hover (excludes touch) */
+  /* Hover state — only on devices with real hover */
   @media (hover: hover) {
+    .intelligence-card:hover {
+      background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent);
+    }
+    .intelligence-card:hover .intelligence-card-title-area {
+      padding-right: calc(40% + 16px);
+    }
+    .intelligence-card[data-featured="true"]:hover .intelligence-card-title-area {
+      padding-right: calc(44% + 16px);
+    }
+    .intelligence-card:hover .intelligence-card-image {
+      width: 40%;
+      height: 220px;
+    }
+    .intelligence-card[data-featured="true"]:hover .intelligence-card-image {
+      width: 44%;
+      height: 260px;
+    }
     .intelligence-card:hover .intelligence-card-panel {
       grid-template-rows: 1fr;
     }
-    .intelligence-card:hover .intelligence-card-thumb {
-      opacity: 0;
-      pointer-events: none;
+    .intelligence-card:hover .intelligence-card-content {
+      padding-right: calc(40% + 16px);
+    }
+    .intelligence-card[data-featured="true"]:hover .intelligence-card-content {
+      padding-right: calc(44% + 16px);
     }
     .intelligence-card:hover .intelligence-card-excerpt {
       clip-path: inset(0 0 0% 0);
@@ -234,28 +295,37 @@
     .intelligence-card:hover .intelligence-card-read {
       opacity: 1;
     }
-    .intelligence-card:hover .intelligence-card-expanded-image {
-      opacity: 1;
-    }
   }
 
-  /* Reduced motion: card is always expanded, no transitions */
+  /* Reduced motion: card permanently expanded, no transitions */
   @media (prefers-reduced-motion: reduce) {
+    .intelligence-card {
+      background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent) !important;
+      transition: none !important;
+    }
+    .intelligence-card-title-area {
+      padding-right: calc(40% + 16px) !important;
+      transition: none !important;
+    }
+    .intelligence-card-image {
+      width: 40% !important;
+      height: 220px !important;
+      transition: none !important;
+    }
     .intelligence-card-panel {
       grid-template-rows: 1fr !important;
       transition: none !important;
     }
-    .intelligence-card-thumb {
-      opacity: 0 !important;
-      transition: none !important;
-    }
-    .intelligence-card-expanded-image,
-    .intelligence-card-read {
-      opacity: 1 !important;
+    .intelligence-card-content {
+      padding-right: calc(40% + 16px) !important;
       transition: none !important;
     }
     .intelligence-card-excerpt {
       clip-path: none !important;
+      transition: none !important;
+    }
+    .intelligence-card-read {
+      opacity: 1 !important;
       transition: none !important;
     }
   }
