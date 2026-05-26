@@ -76,7 +76,7 @@ export default function IntelligenceCard({
         href={`/intelligence/${slug}`}
         onClick={onCardClick}
         aria-expanded={open}
-        className={`block relative ${featured ? "py-6" : "py-5"}`}
+        className={`block relative px-6 ${featured ? "py-6" : "py-5"}`}
       >
         {/* Metadata strip */}
         <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -125,13 +125,13 @@ export default function IntelligenceCard({
         {/* Expandable panel — grid-rows trick for smooth height animation */}
         <div className="intelligence-card-panel grid overflow-hidden">
           <div className="min-h-0">
-            <div className="intelligence-card-content pt-5">
+            <div className="intelligence-card-content pt-6">
               <p className="intelligence-card-excerpt font-serif text-[15px] text-text-muted leading-[1.7] text-left max-w-reader">
                 {excerpt}
               </p>
               <span
                 data-read-link
-                className="intelligence-card-read link-sweep relative font-sans text-[11px] uppercase tracking-[0.18em] text-accent mt-5 inline-block"
+                className="intelligence-card-read link-sweep relative font-sans text-[11px] uppercase tracking-[0.18em] text-accent mt-6 inline-block"
               >
                 Read →
               </span>
