@@ -67,7 +67,7 @@ export default function FooterLogo() {
         <Logo size={480} as="link" color="currentColor" />
         <Link
           href="/"
-          className="font-display font-bold tracking-tight whitespace-nowrap transition-opacity duration-300 hover:opacity-60"
+          className="font-display font-bold tracking-tight whitespace-nowrap"
           style={{
             color: "currentColor",
             fontSize: "clamp(96px, 14vw, 232px)",
