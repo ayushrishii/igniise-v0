@@ -15,15 +15,16 @@ Developer spec: `igniise-developer-draft-v2.md`
 
 ## Current Phase
 
-**End of UX Polish. Core Build ~80% complete.**
+**End of UX Polish. Core Build ~85% complete.**
 
 ### Phase status against PRD (`igniise-PRD-v1.md`)
 
 | Phase | Status |
 |---|---|
-| Core Build (pages + design system) | ~80% — see gaps below |
+| Core Build (pages + design system) | ~85% — see gaps below |
 | UX Polish (`docs/plans/2026-05-10-ux-polish-implementation.md`) | **Complete** — all 10 tasks done |
 | Hero shader animation | **Complete** — HeroShader.tsx with Swirl + grain + Vignette |
+| Card accordion + hero→thesis horizon (`docs/superpowers/plans/2026-05-24-…`) | **Complete** — merged to main 2026-05-25 |
 | Data Integration (FRED/GDPNow/Alpha Vantage + Claude API synthesis) | Not started |
 | Content Pipeline (automated publish workflow) | Not started |
 | Launch Prep (perf, SEO, analytics) | Partial |
@@ -70,7 +71,8 @@ Developer spec: `igniise-developer-draft-v2.md`
 - `lib/types.ts` — `IntelligenceMeta`, `IntelligenceType`
 
 ### Content
-- `content/intelligence/metadata.ts` — source of truth for all article metadata
+- `content/intelligence/metadata.ts` — source of truth for all article metadata. Schema includes optional `image?: { src; alt }`; all 3 articles populated.
+- `public/intelligence/*.jpg` — placeholder Unsplash photos (1600×1200, ~250KB each). Will be replaced via CMS in a future phase.
 - 3 published articles (MDX):
   - `the-architecture-read-strait-spread-structure`
   - `signal-brief-fed-pivot-architecture`
@@ -179,6 +181,8 @@ DARK:  swirl_a: #020810, swirl_b: #78a8f0, grain: #7aaae0, vignette: #020810
 - **Next.js 16**: has breaking changes from training data. Always read `node_modules/next/dist/docs/` before touching Next.js APIs. `params` in page components is now a `Promise` — must be awaited.
 - **Commits**: never add "Co-Authored-By" lines.
 - **`shaders` library internals**: hardcodes 60fps (`MIN_FRAME_INTERVAL = 1000/60 - 1`), no FPS cap prop. Uses Three.js `setAnimationLoop`. IntersectionObserver pauses to 1fps when off-screen. No external API to throttle render rate — that's why the half-res trick was needed.
+- **IntelligenceCard accordion CSS**: initial `grid-template-rows: 0fr` lives in the CSS base layer (not a Tailwind utility class), so the `:hover` / `:focus-within` / `[data-open]` rules in the same layer can override it. A previous version used Tailwind's `grid-rows-[0fr]` and the utility layer always won the cascade — the panel never opened.
+- **Next.js Image cache**: dev-mode optimized images live in `.next/dev/cache/images`. If you overwrite a source image (same filename) the cached version still serves — clear that folder if photos appear stale.
 
 ---
 
@@ -211,7 +215,11 @@ docs/plans/
   2026-05-10-ux-polish-design.md       — Design reference for UX polish phase
   2026-05-10-ux-polish-implementation.md — Implementation plan (complete)
 docs/superpowers/
-  specs/2026-05-23-hero-shader-design.md — Hero shader design spec
+  specs/
+    2026-05-23-hero-shader-design.md
+    2026-05-24-card-accordion-and-horizon-transition-design.md
+  plans/
+    2026-05-24-card-accordion-and-horizon-transition.md
 
 igniise-PRD-v1.md      — Full product requirements document
 ```
@@ -253,12 +261,27 @@ igniise-PRD-v1.md      — Full product requirements document
 - Dynamically imported HeroShader in Hero.tsx with `ssr: false`
 
 ### 2026-05-24 (session 2)
-- Designed + implemented intelligence card accordion (hover/tap reveals image + excerpt)
-- Designed + implemented hero→thesis horizon transition (scroll-driven line that becomes the section divider)
-- Added optional `image` field to `IntelligenceMeta`; populated 3 placeholder images
-- Extended `FadeIn` with optional `rise` prop
-- Removed `border-t` from ThesisBlock — horizon line is now the permanent divider
+- Brainstormed + spec'd intelligence card accordion and hero→thesis horizon transition
 - Spec: `docs/superpowers/specs/2026-05-24-card-accordion-and-horizon-transition-design.md`
 - Plan: `docs/superpowers/plans/2026-05-24-card-accordion-and-horizon-transition.md`
+
+### 2026-05-25
+- Implemented and merged both features via `feat/intelligence-accordion-horizon` (now in main, push 5735857..6e84cba)
+- Card accordion shipped with several iterations after the first pass:
+  - Bug fix: panel wouldn't open because `grid-template-rows: 0fr` was applied via Tailwind utility class, which beat the base-layer hover rule in the cascade. Moved to a CSS rule in the base layer alongside the open/hover/focus rules.
+  - Image animation: replaced the two-image fade (thumb + expanded) with a SINGLE image that grows in width + height, anchored top-right.
+  - Title reflow: locked the title-area's `padding-right` to the expanded value so the title text never reflows while the image grows. Cleanest possible animation; collapsed-state has intentional whitespace in the right column.
+  - Panel visual identity: soft `accent-secondary` 7% bg tint on hover/expand/focus.
+  - Spacing: `py-5` / `py-6 featured` (down from `py-8`/`py-10`) + `px-6` on the card link gives the bg tint breathing room and tightens the divider stack.
+  - Collapsed image upsized to 120×120 / 160×160 featured with `border-radius: 6px`. Expanded image is 40%×240 / 44%×280 featured.
+  - Real photos: downloaded relevant Unsplash JPEGs to `public/intelligence/*.jpg`; optimized to 1600×1200, ~250KB. Will be CMS-driven later.
+- Hero→Thesis horizon transition shipped:
+  - `HorizonDivider` component (desktop scrub, touch one-shot via IntersectionObserver, reduced-motion static at full width)
+  - Hero content parallaxes up at 0.5× scroll speed; HeroShader fades during second half of hero scroll
+  - ThesisBlock lost its `border-t`; the horizon line IS the divider now
+  - `FadeIn` gained an optional `rise` prop; ThesisBlock content rises 40px into place
+- Scroll indicator removed from hero entirely (the cue felt redundant with the horizon).
+- FooterLogo wordmark: removed `hover:opacity-60` (was reading as a fill-color shift).
+- Docs: HANDOFF + PRD updated with the CMS per-article-image requirement; memory entry `cms_image_requirement.md` added.
 
 **CMS image requirement** — The future content pipeline phase must support a per-article image upload, populating `IntelligenceMeta.image = { src, alt }`. Authors should be required to provide both `src` and `alt`. Recommended source dimensions: 1600×1200 (4:3) or wider; rendered card crops via `object-fit: cover`.
