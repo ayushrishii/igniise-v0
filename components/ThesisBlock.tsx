@@ -5,9 +5,9 @@ import FadeIn from "./FadeIn";
 
 export default function ThesisBlock() {
   return (
-    <section className="py-24 border-t" style={{ borderColor: "var(--hairline)" }}>
+    <section className="py-24">
       <SectionContainer>
-        <FadeIn>
+        <FadeIn rise={40}>
           <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-12 items-center">
             {/* Left — content */}
             <div className="flex flex-col gap-6">

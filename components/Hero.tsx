@@ -2,6 +2,7 @@
 import { useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import HorizonDivider from "./HorizonDivider";
 const HeroShader = dynamic(() => import("./HeroShader"), { ssr: false });
 
 const LINE2 = "The kind that lasts is engineered.";
@@ -13,7 +14,8 @@ export default function Hero() {
   const ruleRef   = useRef<HTMLDivElement>(null);
   const descRef   = useRef<HTMLParagraphElement>(null);
   const ctasRef   = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const shaderFadeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,7 +26,7 @@ export default function Hero() {
       const chars = line2Ref.current.filter(Boolean);
 
       if (prefersReduced) {
-        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current, scrollRef.current], { opacity: 1, y: 0 });
+        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current], { opacity: 1, y: 0 });
         gsap.set(chars, { y: "0%" });
         gsap.set(ruleRef.current, { width: 48 });
         return;
@@ -55,9 +57,9 @@ export default function Hero() {
         "-=0.4"
       );
 
-      // Descriptor + CTAs + scroll fade in
+      // Descriptor + CTAs fade in
       tl.fromTo(
-        [descRef.current, ctasRef.current, scrollRef.current],
+        [descRef.current, ctasRef.current],
         { opacity: 0, y: 8 },
         { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 },
         "-=0.4"
@@ -65,12 +67,63 @@ export default function Hero() {
     })();
   }, []);
 
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    let cleanup: (() => void) | undefined;
+
+    (async () => {
+      const { gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
+
+      const heroSection = contentRef.current?.parentElement;
+      if (!heroSection) return;
+
+      const parallaxTween = gsap.to(contentRef.current, {
+        y: () => -heroSection.offsetHeight * 0.5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      const shaderTween = gsap.to(shaderFadeRef.current, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: heroSection,
+          start: "top+=50% top",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+
+      cleanup = () => {
+        parallaxTween.scrollTrigger?.kill();
+        shaderTween.scrollTrigger?.kill();
+        parallaxTween.kill();
+        shaderTween.kill();
+      };
+    })();
+
+    return () => cleanup?.();
+  }, []);
+
   return (
     <section
+      id="hero-section"
       className="relative min-h-screen flex flex-col overflow-hidden bg-surface-0"
       style={{ padding: "96px clamp(48px, 8vw, 120px) 0" }}
     >
-      <HeroShader />
+      <div ref={shaderFadeRef} className="absolute inset-0">
+        <HeroShader />
+      </div>
 
       {/* Secondary blue radial — bottom right, very subtle */}
       <div
@@ -85,7 +138,10 @@ export default function Hero() {
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-start gap-7 max-w-[820px] flex-1 justify-center">
+      <div
+        ref={contentRef}
+        className="relative z-10 flex flex-col items-start gap-7 max-w-[820px] flex-1 justify-center"
+      >
         {/* Headline */}
         <div className="flex flex-col gap-1 w-full">
           {/* Line 1 — Space Grotesk 300 */}
@@ -167,26 +223,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll indicator — hidden on mobile */}
-      <div
-        ref={scrollRef}
-        className="hidden md:flex flex-col items-center gap-3 pb-10 pt-8"
-        style={{ opacity: 0 }}
-      >
-        <div
-          style={{
-            width: "1px",
-            height: "40px",
-            background: "linear-gradient(to bottom, var(--accent), transparent)",
-          }}
-        />
-        <span
-          className="font-sans text-[9px] tracking-[0.25em] uppercase text-text-faint"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          Scroll
-        </span>
-      </div>
+      <HorizonDivider triggerSelector="#hero-section" />
     </section>
   );
 }

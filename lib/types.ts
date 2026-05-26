@@ -3,6 +3,11 @@ export type IntelligenceType =
   | "signal-brief"
   | "structural-alert";
 
+export interface IntelligenceImage {
+  src: string;
+  alt: string;
+}
+
 export interface IntelligenceMeta {
   slug: string;
   type: IntelligenceType;
@@ -11,4 +16,5 @@ export interface IntelligenceMeta {
   updatedAt: string;
   excerpt: string;
   readTime: number; // minutes
+  image?: IntelligenceImage;
 }

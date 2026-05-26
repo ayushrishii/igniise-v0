@@ -44,8 +44,9 @@ Developer spec: `igniise-developer-draft-v2.md`
 | `/subscribe` | Done | Two-column gated form, Buttondown API integration |
 
 ### Components (all in `components/`)
-- `Hero.tsx` — full-viewport, left-aligned, GSAP entrance sequence (see animation details below)
+- `Hero.tsx` — full-viewport, left-aligned, GSAP entrance sequence + scroll parallax + shader fade (scroll indicator removed 2026-05-25)
 - `HeroShader.tsx` — WebGL shader background for hero section (see Shader section below)
+- `HorizonDivider.tsx` — scroll-driven hairline that draws across at the hero/thesis boundary; becomes the permanent divider
 - `Nav.tsx` — fixed, blur-on-scroll, active link underline, mobile overlay
 - `MobileNavOverlay.tsx` — full-screen mobile menu
 - `Footer.tsx` — navy background, 4-col grid, parallax reveal via `PageShell.tsx`
@@ -54,12 +55,12 @@ Developer spec: `igniise-developer-draft-v2.md`
 - `SmoothScroll.tsx` — Lenis smooth scroll wrapper (client component)
 - `ThesisBlock.tsx` — two-column layout, ghost "01" watermark numeral
 - `IntelligencePreview.tsx` — surface-1 bg, 4px blue left border, right-anchored "All intelligence →"
-- `IntelligenceCard.tsx` — card-hover lift, title shifts to accent-secondary on hover, link-sweep underline
+- `IntelligenceCard.tsx` — accordion-style: collapsed shows title + rounded thumbnail; on hover/focus/tap the image grows to fill the right column, excerpt + Read → wipe in, card gets a soft blue bg tint. Title padding is fixed so text never reflows.
 - `IntelligenceReader.tsx` — article layout wrapper
 - `SubscribeSection.tsx` — embedded and condensed variants
 - `SubscribeForm.tsx` — email input + btn-sweep submit
 - `SubscribePageForm.tsx` — full subscribe page form
-- `FadeIn.tsx` — clip-path wipe reveal (not opacity fade), ScrollTrigger-driven
+- `FadeIn.tsx` — clip-path wipe reveal (not opacity fade), ScrollTrigger-driven; optional `rise` prop adds translateY-on-enter
 - `GoldRule.tsx`, `SectionContainer.tsx`, `Logo.tsx` — shared primitives
 
 ### Backend
@@ -250,3 +251,14 @@ igniise-PRD-v1.md      — Full product requirements document
   - Grid highlight on cursor proximity (mask-image radial reveal)
   - Full dark/light mode and reduced motion support
 - Dynamically imported HeroShader in Hero.tsx with `ssr: false`
+
+### 2026-05-24 (session 2)
+- Designed + implemented intelligence card accordion (hover/tap reveals image + excerpt)
+- Designed + implemented hero→thesis horizon transition (scroll-driven line that becomes the section divider)
+- Added optional `image` field to `IntelligenceMeta`; populated 3 placeholder images
+- Extended `FadeIn` with optional `rise` prop
+- Removed `border-t` from ThesisBlock — horizon line is now the permanent divider
+- Spec: `docs/superpowers/specs/2026-05-24-card-accordion-and-horizon-transition-design.md`
+- Plan: `docs/superpowers/plans/2026-05-24-card-accordion-and-horizon-transition.md`
+
+**CMS image requirement** — The future content pipeline phase must support a per-article image upload, populating `IntelligenceMeta.image = { src, alt }`. Authors should be required to provide both `src` and `alt`. Recommended source dimensions: 1600×1200 (4:3) or wider; rendered card crops via `object-fit: cover`.

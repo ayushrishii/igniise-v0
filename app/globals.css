@@ -155,6 +155,149 @@
   }
 }
 
+/* ─── Intelligence accordion card ───────────────────────── */
+@layer base {
+  /* Card bg tints on expand — gives the panel a clear visual identity */
+  .intelligence-card {
+    transition: background-color 520ms var(--ease-igniise);
+  }
+  .intelligence-card[data-open="true"],
+  .intelligence-card:focus-within {
+    background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent);
+  }
+
+  /* Title area: right padding is FIXED at the expanded width so the title
+     never reflows when the image grows. Image lives in the right column
+     either way — small thumbnail when collapsed, full-column when expanded. */
+  .intelligence-card-title-area {
+    padding-right: calc(40% + 24px);
+    min-height: 120px;
+  }
+  .intelligence-card[data-featured="true"] .intelligence-card-title-area {
+    padding-right: calc(44% + 24px);
+    min-height: 160px;
+  }
+
+  /* Image — single element, anchored top-right, grows in width + height only.
+     Rounded corners stay constant in both states. */
+  .intelligence-card-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 6px;
+    transition: width 520ms var(--ease-igniise),
+                height 520ms var(--ease-igniise);
+    z-index: 1;
+  }
+  .intelligence-card[data-featured="true"] .intelligence-card-image {
+    width: 160px;
+    height: 160px;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-image,
+  .intelligence-card:focus-within .intelligence-card-image {
+    width: 40%;
+    height: 240px;
+  }
+  .intelligence-card[data-featured="true"][data-open="true"] .intelligence-card-image,
+  .intelligence-card[data-featured="true"]:focus-within .intelligence-card-image {
+    width: 44%;
+    height: 280px;
+  }
+
+  /* Panel — grid-rows trick */
+  .intelligence-card-panel {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 520ms var(--ease-igniise);
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-panel,
+  .intelligence-card:focus-within .intelligence-card-panel {
+    grid-template-rows: 1fr;
+  }
+
+  /* Content: FIXED right padding (matches title-area) + bottom breathing room */
+  .intelligence-card-content {
+    padding-right: calc(40% + 24px);
+    padding-bottom: 24px;
+  }
+  .intelligence-card[data-featured="true"] .intelligence-card-content {
+    padding-right: calc(44% + 24px);
+  }
+
+  /* Excerpt clip-path wipe */
+  .intelligence-card-excerpt {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 520ms var(--ease-igniise) 60ms;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-excerpt,
+  .intelligence-card:focus-within .intelligence-card-excerpt {
+    clip-path: inset(0 0 0% 0);
+  }
+
+  /* Read link fades in with delay */
+  .intelligence-card-read {
+    opacity: 0;
+    transition: opacity 200ms linear 320ms;
+  }
+  .intelligence-card[data-open="true"] .intelligence-card-read,
+  .intelligence-card:focus-within .intelligence-card-read {
+    opacity: 1;
+  }
+  .group:hover .intelligence-card-read.link-sweep::after {
+    transform: scaleX(0);
+  }
+  .intelligence-card-read.link-sweep:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Hover state — only on devices with real hover */
+  @media (hover: hover) {
+    .intelligence-card:hover {
+      background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent);
+    }
+    .intelligence-card:hover .intelligence-card-image {
+      width: 40%;
+      height: 240px;
+    }
+    .intelligence-card[data-featured="true"]:hover .intelligence-card-image {
+      width: 44%;
+      height: 280px;
+    }
+    .intelligence-card:hover .intelligence-card-panel {
+      grid-template-rows: 1fr;
+    }
+    .intelligence-card:hover .intelligence-card-excerpt {
+      clip-path: inset(0 0 0% 0);
+    }
+    .intelligence-card:hover .intelligence-card-read {
+      opacity: 1;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .intelligence-card {
+      background-color: color-mix(in srgb, var(--accent-secondary) 7%, transparent) !important;
+      transition: none !important;
+    }
+    .intelligence-card-image {
+      width: 40% !important;
+      height: 240px !important;
+      transition: none !important;
+    }
+    .intelligence-card-panel {
+      grid-template-rows: 1fr !important;
+      transition: none !important;
+    }
+    .intelligence-card-excerpt {
+      clip-path: none !important;
+      transition: none !important;
+    }
+    .intelligence-card-read {
+      opacity: 1 !important;
+      transition: none !important;
+    }
+  }
+}
+
 /* ─── Base resets ───────────────────────────────────────── */
 *,
 *::before,
