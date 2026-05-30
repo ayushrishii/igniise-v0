@@ -63,6 +63,36 @@ IP. Follow-on: agentic CMS, market drill-down, housekeeping.
 - **Phase 2 remaining / next:** Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar +
   live block preview; ensure the Claude drafter emits the table block too. (Paused here for review.)
 
+### 2026-02 — Visual craft + microinteraction elevation (iteration 5)
+A design-led pass elevating motion/craft without touching the backend. Design blueprint in
+`/app/design_guidelines.json`. New libs: none (reused framer-motion 12, gsap, lenis, canvas).
+- **Particle preloader** (`Preloader.tsx` + new `ParticleField.tsx`): cursor-reactive constellation
+  field (120 particles, friction/repel physics, DPR-scaled) with the **logo SVG** resolving out of
+  blur (wordmark text removed); AnimatePresence slide-up exit. First-visit-per-session + skippable
+  + reduced-motion bypass retained. `Logo.tsx` now exports `LOGO_PATHS` / `LOGO_VIEWBOX`.
+- **Drawing cursor** (new `DrawingCursorCanvas.tsx`, mounted by `CustomCursor.tsx`): fixed canvas
+  ink trail that follows the pointer with quadratic-bezier smoothing + age-based alpha/width fade
+  (360 ms lifespan). z-index 9998, pointer-events:none (never intercepts clicks). pointer:fine +
+  reduced-motion gated. Reticle dot/ring preserved.
+- **Mouse-following gradient buttons/cards** (`.spotlight-btn` / `.spotlight-card` in globals.css):
+  radial glow tracks `--mx/--my` set on pointermove. Applied to Hero CTA, both subscribe submit
+  buttons (`SubscribeForm` + `SubscribePageForm`), KPI cards, and the sticky stack cards.
+- **Sticky card stack** (new `StickyCardStack.tsx`, used by `IntelligencePreview.tsx`): homepage
+  "Living Layer" cards pin via CSS sticky and scale/rotate/dim under GSAP ScrollTrigger scrub as the
+  next card slides over (jitter-free). Desktop + non-reduced only; cards are spotlight-cards.
+- **Graphs** (`IntelChart.tsx`): line/area/bars converted to `motion.path`/`motion.rect` draw-on
+  (pathLength + scaleY) on viewport-enter; loading state now a shimmer skeleton.
+- **Count-up + typewriter** (new `intel/CountUp.tsx`, `Typewriter.tsx`): spring count-up for KPI
+  values + DataTable numeric cells (parseStat handles $/%/commas); char-stagger typewriter on the
+  `/intelligence` H1. Both hydration-safe (reduced-motion resolved in `useEffect`, SSR default).
+- **Footer easter egg** (`FooterLogo.tsx`): hovering the footer logo swaps the cursor to a tiny
+  ASCII "igniise" (SVG data-URI in `--egg-cursor`), toggling `html.footer-egg` + hiding the reticle.
+- Tested (iteration 5): 11/11 review items green after fixes. Fixed: React #418 hydration mismatch
+  under prefers-reduced-motion (Typewriter/CountUp), and missing `spotlight-btn` on `/subscribe`.
+  Verified 0 pageerrors on /, /intelligence, showcase article, /subscribe under reduced-motion; H1
+  visible (opacity 1); drawing canvas never blocks clicks; sticky cards clickable; KPI/table numbers
+  settle correctly; admin login regression green.
+
 ## Known cosmetic notes (non-blocking, pre-existing)
 - Hero WebGL `shaders` library emits TSL uniform names with `__` -> decorative effect degrades to the
   CSS grid/gradient fallback in WebGL2-only browsers. Not a regression.

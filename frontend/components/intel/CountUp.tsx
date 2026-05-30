@@ -30,15 +30,18 @@ interface Props {
 export default function CountUp({ value, decimals = 0, prefix = "", suffix = "", className }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
-  const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [reduced, setReduced] = useState(false);
   const spring = useSpring(0, { stiffness: 60, damping: 30 });
 
   const fmt = (n: number) =>
     n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
-  const [disp, setDisp] = useState(reduced ? fmt(value) : fmt(0));
+  // SSR + first client render both produce fmt(0) → no hydration mismatch.
+  const [disp, setDisp] = useState(() => fmt(0));
+
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   useEffect(() => {
     if (reduced) {
@@ -47,7 +50,7 @@ export default function CountUp({ value, decimals = 0, prefix = "", suffix = "",
     }
     if (inView) spring.set(value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView, value]);
+  }, [inView, value, reduced]);
 
   useMotionValueEvent(spring, "change", (v) => setDisp(fmt(v)));
 

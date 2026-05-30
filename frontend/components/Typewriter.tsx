@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -21,11 +22,14 @@ interface Props {
 /**
  * Character-by-character reveal (typewriter-style) using a Framer Motion stagger.
  * Falls back to static text under prefers-reduced-motion. Accessible label preserved.
+ * Reduced-motion is resolved after mount so SSR and first client render match (no hydration error).
  */
 export default function Typewriter({ text, className, as = "span", delay = 0 }: Props) {
-  const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   if (reduced) {
     const Tag = as;
