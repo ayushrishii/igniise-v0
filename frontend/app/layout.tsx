@@ -5,9 +5,10 @@ import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://igniise.com"),
   title: "igniise — Not managed. Engineered.",
   description:
-    "Sovereign wealth editorial and intellectual property.",
+    "A private intelligence house for sovereign-scale capital. Live cross-asset readings, architecture-grade research, and editorial intellectual property.",
 };
 
 export default function RootLayout({
