@@ -8,6 +8,7 @@ import MobileNavOverlay from "./MobileNavOverlay";
 
 const NAV_LINKS = [
   { href: "/intelligence", label: "Intelligence" },
+  { href: "/reading", label: "Reading" },
   { href: "/thesis", label: "Thesis" },
   { href: "/subscribe", label: "Subscribe" },
   { href: "/contact", label: "Contact" },

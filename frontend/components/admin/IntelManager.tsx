@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, type IntelItem } from "@/lib/adminApi";
 import MarkdownContent from "@/components/MarkdownContent";
 
@@ -25,6 +25,33 @@ const BLOCK_TEMPLATES: Record<BlockKind, string> = {
   callout: '\n\n```callout\n{"tone":"alert","title":"Stress-test scenario","body":"One decisive sentence that earns its place."}\n```\n\n',
   table: '\n\n```table\n{"caption":"Cross-asset stress map","columns":[{"key":"asset","label":"Asset","align":"left","format":"text"},{"key":"move","label":"6M move","align":"right","format":"pct","heat":true},{"key":"sens","label":"Route sensitivity","align":"right","format":"number","bar":true}],"rows":[{"asset":"Brent Crude","move":18.4,"sens":9.2},{"asset":"Gold","move":11.1,"sens":3.1},{"asset":"S&P 500","move":4.7,"sens":7.1}]}\n```\n\n',
 };
+
+interface BlockCheck {
+  kind: string;
+  index: number;
+  valid: boolean;
+  error?: string;
+}
+
+// Parse fenced kpi/chart/callout/table blocks out of the body and validate their JSON.
+function validateBlocks(body: string): BlockCheck[] {
+  const re = /```(kpi|chart|callout|table)\n([\s\S]*?)```/g;
+  const out: BlockCheck[] = [];
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(body)) !== null) {
+    const kind = m[1]!;
+    const raw = (m[2] ?? "").trim();
+    try {
+      JSON.parse(raw);
+      out.push({ kind, index: i, valid: true });
+    } catch (e) {
+      out.push({ kind, index: i, valid: false, error: e instanceof Error ? e.message : "Invalid JSON" });
+    }
+    i += 1;
+  }
+  return out;
+}
 
 const empty: Partial<IntelItem> = {
   type: "architecture-read",
@@ -170,6 +197,9 @@ function IntelEditor({
   const isEdit = Boolean(initial.id);
 
   const set = (k: keyof IntelItem, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
+
+  const blockReport = useMemo(() => validateBlocks(form.body ?? ""), [form.body]);
+  const hasInvalidBlock = blockReport.some((b) => !b.valid);
 
   const insertBlock = (kind: BlockKind) => {
     const snippet = BLOCK_TEMPLATES[kind];
@@ -397,6 +427,28 @@ function IntelEditor({
           ))}
         </div>
 
+        {/* Inline JSON validation — one badge per embedded block */}
+        {blockReport.length > 0 && (
+          <div data-testid="block-validation" className="flex flex-wrap items-center gap-2">
+            <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-text-faint mr-1">Blocks</span>
+            {blockReport.map((b) => (
+              <span
+                key={`${b.kind}-${b.index}`}
+                data-testid={`block-badge-${b.index}`}
+                title={b.error ?? "Valid JSON"}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 border font-sans text-[10px] uppercase tracking-[0.1em]"
+                style={{
+                  borderColor: b.valid ? "var(--signal-positive)" : "var(--signal-alert)",
+                  color: b.valid ? "var(--signal-positive)" : "var(--signal-alert)",
+                }}
+              >
+                <span aria-hidden>{b.valid ? "✓" : "✗"}</span>
+                {b.kind}{b.valid ? "" : " · invalid JSON"}
+              </span>
+            ))}
+          </div>
+        )}
+
         {mode === "write" ? (
           <textarea
             ref={bodyRef}
@@ -423,6 +475,11 @@ function IntelEditor({
       </div>
 
       {error && <p data-testid="editor-error" className="font-sans text-[12px] text-signal-alert">{error}</p>}
+      {hasInvalidBlock && (
+        <p data-testid="block-warning" className="font-sans text-[12px] text-signal-alert">
+          One or more embedded blocks have invalid JSON — they will render as plain code until fixed.
+        </p>
+      )}
 
       <div className="flex items-center justify-end gap-4 sticky bottom-0 py-4" style={{ background: "var(--surface-1)" }}>
         <label className="flex items-center gap-2 mr-auto">

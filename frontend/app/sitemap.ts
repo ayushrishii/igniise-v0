@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const now = new Date();
-  const staticRoutes = ["", "/intelligence", "/thesis", "/about", "/subscribe", "/privacy", "/terms"].map(
+  const staticRoutes = ["", "/intelligence", "/reading", "/thesis", "/about", "/subscribe", "/privacy", "/terms"].map(
     (path) => ({ url: `${BASE}${path}`, lastModified: now })
   );
   const intel = slugs.map((slug) => ({

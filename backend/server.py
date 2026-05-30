@@ -21,6 +21,7 @@ from db import get_db
 from auth import router as auth_router, seed_admin
 from market import router as market_router
 from cms import router as cms_router, seed_instruments, seed_intelligence, enrich_showcase
+from reading import router as reading_router
 from storage import get_object, init_storage
 
 
@@ -54,6 +55,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(market_router)
 app.include_router(cms_router)
+app.include_router(reading_router)
 
 
 @app.get("/api/")
