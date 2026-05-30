@@ -16,6 +16,8 @@ export default function Cursor() {
     (async () => {
       const { gsap } = await import("gsap");
 
+      const clickEl = root.querySelector<HTMLDivElement>(".cursor-click");
+
       const quickX = gsap.quickTo(root, "x", { duration: 0.18, ease: "power3" });
       const quickY = gsap.quickTo(root, "y", { duration: 0.18, ease: "power3" });
 
@@ -49,8 +51,6 @@ export default function Cursor() {
 
       const handleOut = (e: PointerEvent) => {
         const target = e.target as Element | null;
-        // relatedTarget is where the pointer is going. If it's still inside an
-        // interactive element, stay hovered.
         const relatedInteractive =
           e.relatedTarget instanceof Element &&
           e.relatedTarget.closest(HOVER_SELECTOR);
@@ -59,11 +59,23 @@ export default function Cursor() {
         }
       };
 
+      const handleDown = () => {
+        if (!clickEl) return;
+        gsap.to(clickEl, { scale: 0.85, duration: 0.12, ease: "power2.out" });
+      };
+
+      const handleUp = () => {
+        if (!clickEl) return;
+        gsap.to(clickEl, { scale: 1, duration: 0.2, ease: "power2.out" });
+      };
+
       window.addEventListener("pointermove", handleMove);
       document.documentElement.addEventListener("pointerleave", handleLeave);
       document.documentElement.addEventListener("pointerenter", handleEnter);
       document.addEventListener("pointerover", handleOver);
       document.addEventListener("pointerout", handleOut);
+      window.addEventListener("pointerdown", handleDown);
+      window.addEventListener("pointerup", handleUp);
 
       cleanup = () => {
         window.removeEventListener("pointermove", handleMove);
@@ -71,6 +83,8 @@ export default function Cursor() {
         document.documentElement.removeEventListener("pointerenter", handleEnter);
         document.removeEventListener("pointerover", handleOver);
         document.removeEventListener("pointerout", handleOut);
+        window.removeEventListener("pointerdown", handleDown);
+        window.removeEventListener("pointerup", handleUp);
       };
     })();
 
