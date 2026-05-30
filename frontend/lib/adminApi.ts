@@ -1,20 +1,5 @@
 "use client";
 
-const TOKEN_KEY = "igniise_admin_token";
-
-export const tokenStore = {
-  get(): string | null {
-    if (typeof window === "undefined") return null;
-    return window.localStorage.getItem(TOKEN_KEY);
-  },
-  set(t: string) {
-    window.localStorage.setItem(TOKEN_KEY, t);
-  },
-  clear() {
-    window.localStorage.removeItem(TOKEN_KEY);
-  },
-};
-
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -29,23 +14,21 @@ interface RequestOpts {
 }
 
 async function request<T = unknown>(path: string, opts: RequestOpts = {}): Promise<T> {
-  const token = tokenStore.get();
+  // Auth is carried by an httpOnly cookie (set by the backend on login).
+  // credentials:"include" ensures it travels on same-origin /api/* calls.
   const res = await fetch(`/api${path}`, {
     method: opts.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
   let data: unknown = null;
   try {
     data = await res.json();
   } catch {
-    /* no body */
+    // Some endpoints (e.g. logout) may return an empty body — not an error.
   }
   if (!res.ok) {
-    if (res.status === 401) tokenStore.clear();
     const detail =
       data && typeof data === "object" && "detail" in data
         ? String((data as { detail: unknown }).detail)
@@ -93,6 +76,7 @@ export const api = {
       method: "POST",
       body: { email, password },
     }),
+  logout: () => request("/auth/logout", { method: "POST" }),
   me: () => request<AdminUser>("/auth/me"),
 
   instruments: () => request<Instrument[]>("/admin/instruments"),

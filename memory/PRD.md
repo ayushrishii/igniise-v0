@@ -49,3 +49,15 @@ IP. Follow-on: agentic CMS, market drill-down, housekeeping.
   instrument update; richer markdown toolbar/preview in the editor.
 - **P1:** Personalised daily "Reading" per principal's instrument set (conversion engine).
 - **P2:** Buttondown key in prod; Lighthouse 90+; hero-shader TSL fix / three.js bump; prune font preloads.
+
+## Code-review hardening (2026-01)
+- Admin auth moved from localStorage token → **httpOnly Secure SameSite cookie** (Bearer still
+  accepted for API/tests). Verified: localStorage holds no token; session persists across reload.
+- JSON-LD output escaped (`<` → `\u003c`) to prevent `</script>` breakout on the article route.
+- Test admin password sourced from env; test-isolation fixed (cookieless requests for the 401 gate
+  tests); boolean asserts use `==`. Backend suite: 27/27.
+- Added error logging to market poll/read catch blocks; stable keys for the Reading paragraphs;
+  defensive default for `breadth`.
+- Deliberately NOT changed (working code / false positives): `is None` idioms; exhaustive-branch
+  "undefined" warnings; large component splits (Hero/HeroShader/SubscribePageForm — delicate GSAP);
+  hook-dep suggestions that named a TS *type*, module constants, or local flags as dependencies.

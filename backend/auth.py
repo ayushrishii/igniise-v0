@@ -7,7 +7,7 @@ from typing import Any
 import bcrypt
 import jwt
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from config import ADMIN_EMAIL, ADMIN_PASSWORD, JWT_SECRET
@@ -17,8 +17,17 @@ JWT_ALG = "HS256"
 TOKEN_TTL_HOURS = 12
 MAX_FAILED = 5
 LOCK_MINUTES = 15
+COOKIE_NAME = "access_token"
+COOKIE_MAX_AGE = TOKEN_TTL_HOURS * 3600
 
 router = APIRouter()
+
+
+def set_auth_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=COOKIE_NAME, value=token, httponly=True, secure=True,
+        samesite="lax", max_age=COOKIE_MAX_AGE, path="/",
+    )
 
 
 # ── Password hashing ─────────────────────────────────────────────────────────
@@ -74,7 +83,7 @@ class LoginIn(BaseModel):
 
 
 @router.post("/api/auth/login")
-async def login(payload: LoginIn, request: Request, db=Depends(get_db)):
+async def login(payload: LoginIn, request: Request, response: Response, db=Depends(get_db)):
     email = payload.email.strip().lower()
     ip = request.client.host if request.client else "unknown"
     ident = f"{ip}:{email}"
@@ -97,7 +106,15 @@ async def login(payload: LoginIn, request: Request, db=Depends(get_db)):
 
     await db.login_attempts.delete_one({"identifier": ident})
     token = create_token(str(user["_id"]), user["email"])
+    # Primary path: httpOnly cookie. Token is also returned for server-to-server / API clients.
+    set_auth_cookie(response, token)
     return {"token": token, "user": {"email": user["email"], "name": user.get("name", "Admin"), "role": user["role"]}}
+
+
+@router.post("/api/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie(COOKIE_NAME, path="/")
+    return {"ok": True}
 
 
 @router.get("/api/auth/me")

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { api, tokenStore, ApiError, type AdminUser } from "@/lib/adminApi";
+import { api, ApiError, type AdminUser } from "@/lib/adminApi";
 import TapeManager from "./TapeManager";
 import IntelManager from "./IntelManager";
 
@@ -12,21 +12,14 @@ export default function AdminConsole() {
   const [tab, setTab] = useState<"tape" | "intel">("tape");
 
   useEffect(() => {
-    const t = tokenStore.get();
-    if (!t) {
-      setAuth("out");
-      return;
-    }
+    // Session is an httpOnly cookie — validate it via /auth/me.
     api
       .me()
       .then((me) => {
         setAdmin(me);
         setAuth("in");
       })
-      .catch(() => {
-        tokenStore.clear();
-        setAuth("out");
-      });
+      .catch(() => setAuth("out"));
   }, []);
 
   const onLoggedIn = useCallback((me: AdminUser) => {
@@ -34,8 +27,12 @@ export default function AdminConsole() {
     setAuth("in");
   }, []);
 
-  const logout = () => {
-    tokenStore.clear();
+  const logout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      /* clear client state regardless */
+    }
     setAdmin(null);
     setAuth("out");
   };
@@ -127,8 +124,7 @@ function AdminLogin({ onLoggedIn }: { onLoggedIn: (u: AdminUser) => void }) {
     setError("");
     setBusy(true);
     try {
-      const { token, user } = await api.login(email.trim(), password);
-      tokenStore.set(token);
+      const { user } = await api.login(email.trim(), password);
       onLoggedIn(user);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not sign in.");

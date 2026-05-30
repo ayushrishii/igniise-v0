@@ -97,7 +97,7 @@ class TestMarket:
         # Not a hard fail: log when not live (graceful fallback path)
         if not data.get("live"):
             pytest.skip("Yahoo upstream unreachable from preview — fallback in use (acceptable).")
-        assert data["live"] is True
+        assert data["live"] == True
 
 
 # ── AI editorial read ────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ class TestSubscribe:
         )
         assert r.status_code == 200
         data = r.json()
-        assert data.get("ok") is True
+        assert data.get("ok") == True
 
     def test_subscribe_invalid_email(self, client):
         r = client.post(
@@ -148,7 +148,7 @@ class TestSubscribe:
         )
         assert r.status_code == 200
         data = r.json()
-        assert data.get("ok") is False
+        assert data.get("ok") == False
         assert "error" in data
 
     def test_subscribe_honeypot(self, client):
@@ -161,10 +161,10 @@ class TestSubscribe:
         assert r.status_code == 200
         data = r.json()
         # Silently returns ok without storing
-        assert data.get("ok") is True
+        assert data.get("ok") == True
 
     def test_subscribe_missing_email(self, client):
         r = client.post(f"{BASE_URL}/api/subscribe", json={"source": "pytest"}, timeout=20)
         assert r.status_code == 200
         data = r.json()
-        assert data.get("ok") is False
+        assert data.get("ok") == False

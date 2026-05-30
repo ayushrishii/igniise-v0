@@ -15,8 +15,8 @@ export default function MarketReadCard({ initial }: { initial?: MarketRead | nul
         cache: "no-store",
       });
       if (res.ok) setRead((await res.json()) as MarketRead);
-    } catch {
-      /* leave prior state */
+    } catch (err) {
+      console.error("[market] reading fetch failed", err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -61,7 +61,7 @@ export default function MarketReadCard({ initial }: { initial?: MarketRead | nul
           <div className="flex flex-col gap-4 flex-1">
             {paragraphs.map((p, i) => (
               <p
-                key={i}
+                key={`${i}-${p.slice(0, 24)}`}
                 className="font-sans text-[14.5px] leading-[1.8] text-text-secondary"
               >
                 {p}

@@ -13,7 +13,7 @@ BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or "").rstrip("/")
 assert BASE_URL, "REACT_APP_BACKEND_URL must be set"
 
 ADMIN_EMAIL = "ayush@igniise.com"
-ADMIN_PASSWORD = "Sovereign-Engineered-2026"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Sovereign-Engineered-2026")
 
 
 @pytest.fixture(scope="module")
@@ -49,8 +49,9 @@ class TestAuth:
         # Could be 401 or 429 if previous tries triggered lockout — both indicate auth gate works
         assert r.status_code in (401, 429), f"expected 401/429, got {r.status_code}"
 
-    def test_me_requires_token(self, client):
-        r = client.get(f"{BASE_URL}/api/auth/me", timeout=15)
+    def test_me_requires_token(self):
+        # cookieless request — must be rejected
+        r = requests.get(f"{BASE_URL}/api/auth/me", timeout=15)
         assert r.status_code == 401
 
     def test_me_with_token(self, client, auth):
@@ -61,8 +62,9 @@ class TestAuth:
         assert data["role"] == "admin"
         assert "id" in data
 
-    def test_admin_route_without_token(self, client):
-        r = client.get(f"{BASE_URL}/api/admin/instruments", timeout=15)
+    def test_admin_route_without_token(self):
+        # cookieless + bearerless request — the admin gate must return 401
+        r = requests.get(f"{BASE_URL}/api/admin/instruments", timeout=15)
         assert r.status_code == 401
 
 
@@ -92,7 +94,7 @@ class TestTapeCMS:
         created = r.json()
         iid = created["id"]
         assert created["symbol"] == sym
-        assert created["enabled"] is True
+        assert created["enabled"] == True
 
         # GET list contains it
         r = client.get(f"{BASE_URL}/api/admin/instruments", headers=auth, timeout=20)
@@ -104,7 +106,7 @@ class TestTapeCMS:
                        json=upd, timeout=20)
         assert r.status_code == 200
         assert r.json()["label"] == "Test Updated"
-        assert r.json()["enabled"] is False
+        assert r.json()["enabled"] == False
 
         # disabled instrument should NOT appear in public /api/market
         time.sleep(0.5)
@@ -130,7 +132,7 @@ class TestTapeCMS:
         reversed_ids = [ids[1], ids[0]] + ids[2:]
         r = client.post(f"{BASE_URL}/api/admin/instruments/reorder", headers=auth,
                         json={"ids": reversed_ids}, timeout=20)
-        assert r.status_code == 200 and r.json().get("ok") is True
+        assert r.status_code == 200 and r.json().get("ok") == True
 
         r = client.get(f"{BASE_URL}/api/admin/instruments", headers=auth, timeout=20)
         new_items = r.json()

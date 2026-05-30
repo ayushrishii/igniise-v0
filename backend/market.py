@@ -108,6 +108,7 @@ async def _build_market(instruments: list[dict[str, Any]]) -> dict[str, Any]:
         breadth = "risk-off"
     else:
         breadth = "two-sided"
+    assert breadth in {"risk-on", "risk-off", "two-sided"}
 
     return {
         "asOf": datetime.now(timezone.utc).isoformat(),

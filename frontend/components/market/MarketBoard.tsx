@@ -29,8 +29,8 @@ export default function MarketBoard({ initial }: { initial: MarketData | null })
         setData(next);
         setFlash(true);
         setTimeout(() => alive && setFlash(false), 600);
-      } catch {
-        /* keep last good */
+      } catch (err) {
+        console.error("[market] tape refresh failed", err);
       }
     };
     const id = setInterval(tick, POLL_MS);
