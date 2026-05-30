@@ -15,7 +15,7 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL") or "https://6f7e10ee-eb99-4ca8-a2b8-157a4f2a994e.preview.emergentagent.com"
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL") or "https://intel-editor.preview.emergentagent.com"
 BASE_URL = BASE_URL.rstrip("/")
 
 VALID_GROUPS = {"Indices", "Currencies", "Commodities", "Rates", "Digital"}
