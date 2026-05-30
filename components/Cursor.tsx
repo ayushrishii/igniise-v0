@@ -41,12 +41,14 @@ export default function Cursor() {
         ? null
         : gsap.quickTo(root, "y", { duration: 0.32, ease: "power2.out" });
 
+      // Glass uses top/left (not transform) to avoid GPU compositor promotion
+      // that isolates backdrop-filter from the page on some Chromium builds.
       const glassQuickX = reduced
         ? null
-        : gsap.quickTo(glass, "x", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(glass, "left", { duration: 0.32, ease: "power2.out" });
       const glassQuickY = reduced
         ? null
-        : gsap.quickTo(glass, "y", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(glass, "top", { duration: 0.32, ease: "power2.out" });
 
       let firstMove = true;
 
@@ -74,7 +76,7 @@ export default function Cursor() {
         const { x, y } = computeMagnet(e.clientX, e.clientY);
         if (firstMove) {
           gsap.set(root, { x, y });
-          gsap.set(glass, { x, y });
+          gsap.set(glass, { left: x, top: y });
           root.dataset.ready = "true";
           glass.dataset.ready = "true";
           firstMove = false;
@@ -82,7 +84,7 @@ export default function Cursor() {
         }
         if (reduced || !quickX || !quickY || !glassQuickX || !glassQuickY) {
           gsap.set(root, { x, y });
-          gsap.set(glass, { x, y });
+          gsap.set(glass, { left: x, top: y });
         } else {
           quickX(x);
           quickY(y);

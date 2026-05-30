@@ -359,8 +359,14 @@
   /* Glass: a pure frosted lens sitting inside the ring's interior. Just
      backdrop-filter — no tint, no highlights, no scale. Must be a top-level
      sibling of .cursor-root (transformed ancestors create backdrop roots
-     that isolate backdrop-filter from the page). Margin-based centering
-     leaves the transform property free for GSAP. */
+     that isolate backdrop-filter from the page).
+
+     CRITICAL: position is driven via top/left from JS, NOT transform, and
+     will-change does NOT include transform. Both would promote this disc to
+     its own GPU compositor layer, which in some Chromium browsers (Dia,
+     Arc, certain Chrome configs) isolates backdrop-filter from the page
+     backdrop. The trade-off is slightly more paint cost per frame, which
+     is negligible on a single 22px element. */
   .cursor-glass {
     position: fixed;
     top: 0;
@@ -373,14 +379,9 @@
     z-index: 9998;
     opacity: 0;
     transition: opacity 200ms linear;
-    will-change: transform, opacity;
+    will-change: opacity;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    /* DEBUG: temporary visible tint to confirm the disc is rendering.
-       If you see a red disc following the cursor, the disc is alive and
-       backdrop-filter is the broken part. If you see nothing, the disc
-       isn't mounting at all. Remove once diagnosed. */
-    background-color: rgba(255, 0, 0, 0.25);
   }
 
   .cursor-glass[data-ready="true"] {
