@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
 
+const HOVER_SELECTOR =
+  'a, button, [role="button"], [data-interactive], input, textarea, label, select, .intelligence-card';
+
 export default function Cursor() {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -20,8 +23,6 @@ export default function Cursor() {
 
       const handleMove = (e: PointerEvent) => {
         if (firstMove) {
-          // Snap to first position with no smoothing so the ring appears at
-          // the actual pointer, not lerping in from (0, 0).
           gsap.set(root, { x: e.clientX, y: e.clientY });
           root.dataset.ready = "true";
           firstMove = false;
@@ -39,14 +40,37 @@ export default function Cursor() {
         root.dataset.offscreen = "false";
       };
 
+      const handleOver = (e: PointerEvent) => {
+        const target = e.target as Element | null;
+        if (target?.closest?.(HOVER_SELECTOR)) {
+          root.dataset.hovered = "true";
+        }
+      };
+
+      const handleOut = (e: PointerEvent) => {
+        const target = e.target as Element | null;
+        // relatedTarget is where the pointer is going. If it's still inside an
+        // interactive element, stay hovered.
+        const relatedInteractive =
+          e.relatedTarget instanceof Element &&
+          e.relatedTarget.closest(HOVER_SELECTOR);
+        if (target?.closest?.(HOVER_SELECTOR) && !relatedInteractive) {
+          root.dataset.hovered = "false";
+        }
+      };
+
       window.addEventListener("pointermove", handleMove);
       document.documentElement.addEventListener("pointerleave", handleLeave);
       document.documentElement.addEventListener("pointerenter", handleEnter);
+      document.addEventListener("pointerover", handleOver);
+      document.addEventListener("pointerout", handleOut);
 
       cleanup = () => {
         window.removeEventListener("pointermove", handleMove);
         document.documentElement.removeEventListener("pointerleave", handleLeave);
         document.documentElement.removeEventListener("pointerenter", handleEnter);
+        document.removeEventListener("pointerover", handleOver);
+        document.removeEventListener("pointerout", handleOut);
       };
     })();
 

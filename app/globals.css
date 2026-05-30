@@ -353,6 +353,14 @@
     transition: background-color 280ms var(--ease-igniise);
   }
 
+  .cursor-root[data-hovered="true"] .cursor-hover-scale {
+    transform: scale(1.5);
+  }
+
+  .cursor-root[data-hovered="true"] .cursor-ring {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
   /* Touch / no-hover devices keep the OS cursor; the React component
      also no-ops on these, but this guards against any flicker. */
   @media (hover: none) {
