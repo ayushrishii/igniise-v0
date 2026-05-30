@@ -93,6 +93,16 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
   visible (opacity 1); drawing canvas never blocks clicks; sticky cards clickable; KPI/table numbers
   settle correctly; admin login regression green.
 
+### 2026-02 — Follow-up refinements (iteration 5b)
+- **Full archive as cinematic scroll**: `/intelligence` index now uses `StickyCardStack` for the
+  whole feed (not just the homepage preview) — `app/intelligence/page.tsx` swapped the `divide-y`
+  `IntelligenceCard` list for `<StickyCardStack pieces={pieces} />`. Verified: 3 distinct cards with
+  distinct slugs, click-through navigates correctly, 0 pageerrors.
+- **Button hover cleanup**: refined `.spotlight-btn` to a restrained, consistent treatment — softer
+  sheen (white 0.16 / accent-secondary 28%), subtle 1px micro-lift + soft navy shadow, all gated to
+  `@media (hover: hover)` and `transform`/`box-shadow`/`opacity` only (no jitter, no sticky touch
+  hovers). Unified the About-page CTA onto `.spotlight-btn` so every public CTA shares one hover.
+
 ## Known cosmetic notes (non-blocking, pre-existing)
 - Hero WebGL `shaders` library emits TSL uniform names with `__` -> decorative effect degrades to the
   CSS grid/gradient fallback in WebGL2-only browsers. Not a regression.

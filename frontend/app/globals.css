@@ -505,6 +505,7 @@ html.cursor-down .ig-cursor-ring { width: 24px; height: 24px; margin: -12px 0 0 
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  transition: transform 0.4s var(--ease-igniise), box-shadow 0.4s var(--ease-igniise);
 }
 .spotlight-btn::before {
   content: "";
@@ -513,15 +514,22 @@ html.cursor-down .ig-cursor-ring { width: 24px; height: 24px; margin: -12px 0 0 
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    150px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.32),
-    color-mix(in srgb, var(--accent-secondary) 50%, transparent) 32%,
-    transparent 66%
+    120px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.16),
+    color-mix(in srgb, var(--accent-secondary) 28%, transparent) 46%,
+    transparent 72%
   );
   opacity: 0;
-  transition: opacity 0.3s var(--ease-igniise);
+  transition: opacity 0.4s var(--ease-igniise);
 }
-.spotlight-btn:hover::before { opacity: 1; }
+@media (hover: hover) {
+  .spotlight-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .spotlight-btn:hover::before { opacity: 1; }
+}
+.spotlight-btn:active { transform: translateY(0); }
 .spotlight-btn > * { position: relative; z-index: 1; }
 
 /* ─── Mouse-following gradient · content cards ──────────────────────────── */

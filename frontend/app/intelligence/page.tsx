@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAllIntelligenceMeta } from "@/lib/content";
-import IntelligenceCard from "@/components/IntelligenceCard";
+import StickyCardStack from "@/components/StickyCardStack";
 import SubscribeSection from "@/components/SubscribeSection";
 import SectionContainer from "@/components/SectionContainer";
 import FadeIn from "@/components/FadeIn";
@@ -36,15 +36,9 @@ export default async function IntelligencePage() {
         </FadeIn>
       </SectionContainer>
 
-      {/* Feed */}
+      {/* Feed — the full archive as one cinematic sticky stack */}
       <SectionContainer className="pb-24">
-        <div className="divide-y" style={{ borderColor: "var(--hairline)" }}>
-          {pieces.map((piece, i) => (
-            <FadeIn key={piece.slug} delay={i * 0.08}>
-              <IntelligenceCard {...piece} />
-            </FadeIn>
-          ))}
-        </div>
+        <StickyCardStack pieces={pieces} />
       </SectionContainer>
 
       <SubscribeSection variant="condensed" source="intelligence-hub" />

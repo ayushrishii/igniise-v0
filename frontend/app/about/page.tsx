@@ -89,9 +89,9 @@ export default function AboutPage() {
             </p>
             <Link
               href="/subscribe"
-              className="inline-block bg-accent text-white px-7 py-3.5 font-sans text-[11px] uppercase tracking-[0.18em] hover:opacity-90 transition-opacity"
+              className="spotlight-btn inline-block bg-accent text-white px-7 py-3.5 font-sans text-[11px] uppercase tracking-[0.18em]"
             >
-              Request access
+              <span>Request access</span>
             </Link>
           </div>
         </FadeIn>
