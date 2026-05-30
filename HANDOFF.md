@@ -233,7 +233,7 @@ igniise-PRD-v1.md      — Full product requirements document
 3. **About page** (`/about`) — brand story page per PRD §4.5; distinguish from `/thesis`
 4. **Privacy + Terms stubs** — footer links 404 currently
 5. **Phase 2 teaser** — waitlist section per PRD §4.7
-6. **Custom cursor** — not yet brainstormed; needs a design session before implementation. Should fit the architectural/sovereign aesthetic. Consider: minimal dot + trailing ring, magnetic snap on interactive elements, or something more editorial. Start with `/brainstorm`.
+6. **Frosted-glass cursor v2** — per §10 of `docs/superpowers/specs/2026-05-30-custom-cursor-design.md`. Adds a Liquid-Glass-flavored inner disc to the hover state. Needs perf measurement (backdrop-filter on a fast-moving small element). Start with a follow-up `/brainstorm`.
 7. **Preloader** — not yet brainstormed; needs a design session. Could involve logo reveal, counter, or a shader-based transition into the hero. Coordinate with hero entrance GSAP timeline. Start with `/brainstorm`.
 8. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
 9. **Lighthouse audit** — 90+ target before launch
@@ -285,3 +285,17 @@ igniise-PRD-v1.md      — Full product requirements document
 - Docs: HANDOFF + PRD updated with the CMS per-article-image requirement; memory entry `cms_image_requirement.md` added.
 
 **CMS image requirement** — The future content pipeline phase must support a per-article image upload, populating `IntelligenceMeta.image = { src, alt }`. Authors should be required to provide both `src` and `alt`. Recommended source dimensions: 1600×1200 (4:3) or wider; rendered card crops via `object-fit: cover`.
+
+### 2026-05-30 (custom cursor)
+- Shipped v1 custom cursor on branch `feat/custom-cursor` per `docs/superpowers/specs/2026-05-30-custom-cursor-design.md` and `docs/superpowers/plans/2026-05-30-custom-cursor.md`. 7 commits on the branch (acdd5b9 → 5f0954d → 29572da → e56900d, with this handoff commit on top).
+- New: `components/Cursor.tsx`. Single hairline ring (24→36px on hover via scale 1.5), `mix-blend-mode: difference`, GSAP `quickTo` smoothing (180ms catch-up, `power3` ease).
+- DOM: three nested wrappers (`cursor-root` for position, `cursor-hover-scale` for hover scale, `cursor-click` for click scale, `cursor-ring` for visual) so position / hover scale / click scale never collide in GSAP.
+- CTA-only magnetism via `data-magnetic` (40px radius, 35% pull). Tagged: Nav `<Link>`s, `SubscribeForm` + `SubscribePageForm` submit buttons, `IntelligenceCard` `Read →` link.
+- Click contract: `gsap.to(clickEl, { scale: 0.85 → 1 })` on pointerdown/up.
+- Hover detection: single delegated `pointerover`/`pointerout` on `document`, selector `a, button, [role="button"], [data-interactive], input, textarea, label, select, .intelligence-card`. `relatedTarget` check prevents flicker when moving between nested interactive descendants.
+- Fallbacks: component does not mount on `(hover: none)` (touch); reduced-motion disables smoothing (uses `gsap.set` directly), magnetism, and click animations; `visibilitychange` → hidden fades the ring (next pointermove resets it).
+- CSS: lives in a new `@layer base` block in `app/globals.css` after the accordion block. `html { cursor: none }` is gated on `@media (hover: hover)`. Reduced-motion override removes transitions on the three scale layers.
+- Also pending on main but not in this branch: accordion dampening from earlier in the day (520→720ms in `app/globals.css`), taste-skill install (`.agents/skills/`, `.claude/skills/`, `skills-lock.json` — all gitignored). The accordion dampening was on main's uncommitted working tree at the time the worktree was cut, so it must be re-applied or committed separately.
+- v2 frosted-glass inner disc explicitly carved out in §10 of the spec — future experiment.
+
+**Branch ready to merge.** Next step: open `feat/custom-cursor` in a desktop browser (`npm run dev` from the worktree), walk every route in light AND dark theme to verify the cursor reads correctly, then merge to main.
