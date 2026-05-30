@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 
 const HOVER_SELECTOR =
-  'a, button, [role="button"], [data-interactive], input, textarea, label, select, .intelligence-card';
+  'a, button, [role="button"], [data-interactive], input, textarea, [contenteditable], label, select, .intelligence-card';
 
 const MAGNET_RADIUS = 40;
 const MAGNET_STRENGTH = 0.35;
