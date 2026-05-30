@@ -30,10 +30,10 @@ export default function Cursor() {
 
       const quickX = reduced
         ? null
-        : gsap.quickTo(root, "x", { duration: 0.18, ease: "power3" });
+        : gsap.quickTo(root, "x", { duration: 0.32, ease: "power2.out" });
       const quickY = reduced
         ? null
-        : gsap.quickTo(root, "y", { duration: 0.18, ease: "power3" });
+        : gsap.quickTo(root, "y", { duration: 0.32, ease: "power2.out" });
 
       let firstMove = true;
 
@@ -142,6 +142,7 @@ export default function Cursor() {
     <div ref={rootRef} className="cursor-root" aria-hidden="true">
       <div className="cursor-hover-scale">
         <div className="cursor-click">
+          <div className="cursor-glass" />
           <div className="cursor-ring" />
         </div>
       </div>
