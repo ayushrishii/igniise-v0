@@ -376,6 +376,11 @@
     will-change: transform, opacity;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    /* DEBUG: temporary visible tint to confirm the disc is rendering.
+       If you see a red disc following the cursor, the disc is alive and
+       backdrop-filter is the broken part. If you see nothing, the disc
+       isn't mounting at all. Remove once diagnosed. */
+    background-color: rgba(255, 0, 0, 0.25);
   }
 
   .cursor-glass[data-ready="true"] {
