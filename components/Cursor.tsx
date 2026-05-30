@@ -30,11 +30,10 @@ export default function Cursor() {
 
       const clickEl = root.querySelector<HTMLDivElement>(".cursor-click");
 
-      // Position drivers. Two pairs — one for the ring stack, one for the
-      // glass disc. They take the same input every frame and stay in sync.
-      // Glass MUST be a top-level sibling of cursor-root (not a descendant)
-      // so its backdrop-filter samples the actual page, not the cursor's
-      // own transparent transformed ancestors (which create backdrop roots).
+      // Two parallel position drivers — one for the ring stack, one for the
+      // frosted disc. Disc MUST be a top-level sibling of cursor-root (not
+      // a descendant) so backdrop-filter samples the page, not the cursor's
+      // own transformed ancestors.
       const quickX = reduced
         ? null
         : gsap.quickTo(root, "x", { duration: 0.32, ease: "power2.out" });
@@ -50,19 +49,6 @@ export default function Cursor() {
         : gsap.quickTo(glass, "y", { duration: 0.32, ease: "power2.out" });
 
       let firstMove = true;
-      let hoverState = false;
-      let clickState = false;
-
-      const applyGlassScale = () => {
-        if (reduced) return;
-        const scale = (hoverState ? 1.5 : 1) * (clickState ? 0.85 : 1);
-        gsap.to(glass, {
-          scale,
-          duration: hoverState !== clickState ? 0.28 : 0.18,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      };
 
       const computeMagnet = (px: number, py: number): { x: number; y: number } => {
         if (reduced) return { x: px, y: py };
@@ -119,9 +105,6 @@ export default function Cursor() {
         const target = e.target as Element | null;
         if (target?.closest?.(HOVER_SELECTOR)) {
           root.dataset.hovered = "true";
-          glass.dataset.hovered = "true";
-          hoverState = true;
-          applyGlassScale();
         }
       };
 
@@ -132,24 +115,17 @@ export default function Cursor() {
           e.relatedTarget.closest(HOVER_SELECTOR);
         if (target?.closest?.(HOVER_SELECTOR) && !relatedInteractive) {
           root.dataset.hovered = "false";
-          glass.dataset.hovered = "false";
-          hoverState = false;
-          applyGlassScale();
         }
       };
 
       const handleDown = () => {
         if (!clickEl || reduced) return;
         gsap.to(clickEl, { scale: 0.85, duration: 0.12, ease: "power2.out" });
-        clickState = true;
-        applyGlassScale();
       };
 
       const handleUp = () => {
         if (!clickEl || reduced) return;
         gsap.to(clickEl, { scale: 1, duration: 0.2, ease: "power2.out" });
-        clickState = false;
-        applyGlassScale();
       };
 
       const handleVisibility = () => {

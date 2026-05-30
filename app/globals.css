@@ -356,38 +356,26 @@
     transition: border-color 280ms var(--ease-igniise);
   }
 
-  /* Glass: layered optical-cue stack approximating a frosted refractive disc.
-     MUST be a top-level sibling of .cursor-root (not a descendant). Any
-     transformed ancestor creates a backdrop root that isolates
-     backdrop-filter from the actual page content. Margin-based centering
-     (not transform) so GSAP can own the transform without conflict. */
+  /* Glass: a pure frosted lens sitting inside the ring's interior. Just
+     backdrop-filter — no tint, no highlights, no scale. Must be a top-level
+     sibling of .cursor-root (transformed ancestors create backdrop roots
+     that isolate backdrop-filter from the page). Margin-based centering
+     leaves the transform property free for GSAP. */
   .cursor-glass {
     position: fixed;
     top: 0;
     left: 0;
-    width: 24px;
-    height: 24px;
-    margin: -12px 0 0 -12px;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
     border-radius: 50%;
     pointer-events: none;
     z-index: 9998;
     opacity: 0;
     transition: opacity 200ms linear;
     will-change: transform, opacity;
-    backdrop-filter: blur(10px) saturate(1.4);
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    background:
-      radial-gradient(
-        circle at 35% 30%,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.04) 45%,
-        transparent 70%
-      ),
-      color-mix(in srgb, var(--text-primary) 10%, transparent);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.40),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.10),
-      0 4px 12px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .cursor-glass[data-ready="true"] {
@@ -406,17 +394,6 @@
     border-color: color-mix(in srgb, var(--text-primary) 90%, transparent);
   }
 
-  .cursor-glass[data-hovered="true"] {
-    background:
-      radial-gradient(
-        circle at 35% 30%,
-        rgba(255, 255, 255, 0.28) 0%,
-        rgba(255, 255, 255, 0.06) 45%,
-        transparent 70%
-      ),
-      color-mix(in srgb, var(--accent-secondary) 18%, transparent);
-  }
-
   /* Touch / no-hover devices keep the OS cursor; the React component
      also no-ops on these, but this guards against any flicker. */
   @media (hover: none) {
@@ -424,12 +401,13 @@
     .cursor-glass { display: none; }
   }
 
-  /* Reduced-transparency: drop backdrop-filter, render disc as a flat tint. */
+  /* Reduced-transparency: drop backdrop-filter entirely. The ring alone
+     remains as the cursor — disc becomes invisible. */
   @media (prefers-reduced-transparency: reduce) {
     .cursor-glass {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+      display: none;
     }
   }
 
