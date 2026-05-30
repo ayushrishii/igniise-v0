@@ -1,0 +1,50 @@
+{
+  "summary": "Iteration 5 — Visual/microinteraction elevation pass. Tested all 11 requested items on production build via preview URL. 9/11 fully pass; 2 issues found: (A) React hydration error #418 fires on page load when prefers-reduced-motion is enabled (uncaught JS pageerror — explicitly listed as a must-not-have in the review), and (B) the submit button on /subscribe page is missing the 'spotlight-btn' class (homepage subscribe section button has it correctly; spec requires both). All other items verified end-to-end: preloader-overlay shows on first visit with SVG logo + particle canvas, auto-skip flag igniise_calibrated written to sessionStorage, no reshow on subsequent navigations; homepage hero h1 ('Most wealth is managed.') + CTA 'Read the Intelligence' with spotlight-btn class (2 on '/' incl. home subscribe button); intelligence-sticky-stack with cards 0/1/2 all visible AND clickable (card 0 navigates to /intelligence/the-architecture-read-strait-spread-structure); /intelligence Typewriter H1 'The Living Layer' fully visible with aria-label, opacity:1, all char-spans opacity:1, 3 articles render; showcase article renders KPI cards (Brent $99.0 +3.2%, VIX 31.2 +8.4%, USD/CHF 0.781 -0.4%), IntelChart with intel-chart-path + 'Live' badge (rendered as 'Live' in DOM; visually uppercased), axis labels 118.35/58.92 both CONTAINED inside SVG box, STRESS-TEST callout (3 mentions), DataTable count-up settles to correct values on scroll-into-view (+18.40% / 9.20, +11.10% / 3.10, +4.70% / 7.10, -2.30% / 5.40, -0.40% / 6.80), key-takeaways present; drawing-cursor-canvas present, position:fixed, pointer-events:none, z-index 9998 — does not intercept clicks (verified by successful link/button clicks on every page); subscribe form posts to /api/subscribe and shows 'Welcome to the architecture.'; footer-logo-easter-egg toggles class 'footer-egg' on <html> on mouseenter and removes on mouseleave; /thesis and /about render without pageerrors; /admin login with ayush@igniise.com / Sovereign-Engineered-2026 lands on Console (The Tape + 11 instruments). Under prefers-reduced-motion the preloader is correctly bypassed and DataTable shows final values immediately, but Minified React error #418 (hydration mismatch) is thrown.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ReducedMotion / Preloader or Typewriter / CountUp (hydration)",
+        "issue": "Uncaught React error #418 (hydration failed: server HTML did not match client) fires on page load when prefers-reduced-motion: reduce is active. Likely cause: a component reads window.matchMedia('(prefers-reduced-motion: reduce)') during render so the server renders the animated/initial-state markup while the client immediately renders the bypassed/final-state markup. Likely culprits: Preloader.tsx (bypass branch), Typewriter.tsx (instant-reveal branch), CountUp.tsx (final-value branch). Fix pattern: gate the reduced-motion branch behind a useEffect-set state (initial state must match SSR output), or wrap with a 'mounted' flag / suppressHydrationWarning where appropriate.",
+        "selector": "n/a (window-level pageerror)",
+        "priority": "HIGH"
+      },
+      {
+        "component": "SubscribeForm on /subscribe page",
+        "issue": "Submit button on the standalone /subscribe page does NOT have the 'spotlight-btn' class. Buttons present: 'Menu' (header) and 'Request Access' (submit) — neither carries spotlight-btn. Homepage subscribe section's submit button DOES have spotlight-btn (page has 2 spotlight-btn instances: hero CTA + home subscribe). Spec required both surfaces to use spotlight-btn.",
+        "selector": "/subscribe button[type='submit']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Preloader lifecycle", "issues": ["preloader-overlay element remains in DOM ~3.5s after first paint (AnimatePresence exit window). It is visually invisible and does not block interaction, but data-testid stays queryable past the 2.6s auto-dismiss spec. Cosmetic only — no click-blocking observed."]},
+      {"screen": "IntelChart 'Live' badge", "issues": ["Spec calls it the 'LIVE' badge; rendered text in DOM is 'Live' (mixed case). Likely uppercased via CSS text-transform — visually fine, but text-content selectors looking for exact 'LIVE' will miss it."]},
+      {"screen": "DataTable count-up activation", "issues": ["DataTable numeric cells initially render as +0.00% / 0.00 and only settle to real values once the table scrolls into the viewport (IntersectionObserver). Final values are correct. Acceptable as a microinteraction trigger; flagging because anyone reading the page above-the-fold via deeplink may see zeros until they scroll down."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_5.json"
+  ],
+  "action_items": [
+    "FIX (HIGH): Resolve React #418 hydration mismatch under prefers-reduced-motion. Initialize reduced-motion-dependent UI state to the SSR default and switch to the reduced branch inside useEffect; e.g. in Preloader/Typewriter/CountUp, default `prefersReducedMotion` to false on first render and set the real value after mount.",
+    "FIX (MEDIUM): Add the 'spotlight-btn' class to the submit button on /subscribe page so it matches the homepage subscribe section (per spec).",
+    "(Optional) Either unmount preloader after AnimatePresence exit completes or strip the data-testid='preloader-overlay' on exit, so post-dismissal queries don't find it.",
+    "(Optional) If the spec truly requires 'LIVE' (uppercase) in the DOM rather than via CSS uppercase, switch the badge text node to uppercase."
+  ],
+  "critical_code_review_comments": [
+    "Hydration safety: any component that reads window.matchMedia, sessionStorage, navigator, or pointer:fine media query during render must defer the conditional branch to useEffect; otherwise the SSR HTML diverges from the first client render and React 19 throws #418. This is the root cause of the reduced-motion pageerror.",
+    "DrawingCursorCanvas implementation is well-isolated: position:fixed + pointer-events:none + z-index:9998 keeps it overlay-only and we verified it never intercepts clicks on links, sticky cards, CTAs, subscribe submit, or footer logo across all tested pages.",
+    "StickyCardStack with GSAP ScrollTrigger renders all three cards as clickable links to the same article; navigation works. Consider differentiating the three cards' hrefs once additional showcase articles exist (currently all three point to /intelligence/intel-editor → resolves to the strait-spread showcase via the demo route).",
+    "Typewriter H1 on /intelligence: opacity correctly settles to 1 for every character span and aria-label remains 'The Living Layer' for screen readers — no risk of invisible heading.",
+    "Footer easter-egg toggles html.footer-egg cleanly on enter/leave with no class leftovers."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not retested (frontend-only iteration)", "frontend": "82% (9/11 review items pass; 2 issues: hydration error under reduced-motion + missing spotlight-btn on /subscribe submit)"},
+  "test_credentials": "Admin: ayush@igniise.com / Sovereign-Engineered-2026 — verified working, cookie auth lands on /admin Console as expected.",
+  "seed_data_creation": "None. Subscribe POST used reader+test@example.com (idempotent, succeeded).",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Production Next.js build (no hot reload) — after fixes, run `cd /app/frontend && yarn build && sudo supervisorctl restart frontend`. Preloader is gated by sessionStorage.igniise_calibrated; clear it (or use a fresh playwright context) before retesting first-visit behavior. To repro the hydration error: page.emulate_media(reduced_motion='reduce') then navigate to '/' — listen on page.on('pageerror') for 'Minified React error #418'. The DataTable count-up activates on IntersectionObserver; scroll the table into view before asserting numeric cells. IntelChart badge text is 'Live' (mixed case) in DOM; if asserting uppercase, use case-insensitive matching or check CSS text-transform.",
+  "rca of the issue": "React #418 = SSR/CSR hydration mismatch. The reduced-motion bypass branches in Preloader/Typewriter/CountUp almost certainly call window.matchMedia('(prefers-reduced-motion: reduce)') during the render phase, so on the server `matches` is undefined/false (animated branch rendered) while on the client it is true (bypass branch rendered) → divergent HTML on first paint → hydration failure. Fix: store reduced-motion preference in a useState whose initial value is `false` (matching SSR), set the actual value in useEffect via window.matchMedia + MediaQueryList 'change' listener, and only switch to the bypass branch once mounted. This is also how Framer Motion's `useReducedMotion` hook is intended to be used in App Router."
+}

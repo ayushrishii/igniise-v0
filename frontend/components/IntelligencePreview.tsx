@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAllIntelligenceMeta } from "@/lib/content";
-import IntelligenceCard from "./IntelligenceCard";
+import StickyCardStack from "./StickyCardStack";
 import SectionContainer from "./SectionContainer";
 import FadeIn from "./FadeIn";
 
@@ -36,13 +36,7 @@ export default async function IntelligencePreview() {
           </div>
         </FadeIn>
 
-        <div className="divide-y" style={{ borderColor: "var(--hairline)" }}>
-          {pieces.map((piece, i) => (
-            <FadeIn key={piece.slug} delay={i * 0.08}>
-              <IntelligenceCard {...piece} featured={i === 0} />
-            </FadeIn>
-          ))}
-        </div>
+        <StickyCardStack pieces={pieces} />
       </SectionContainer>
     </section>
   );

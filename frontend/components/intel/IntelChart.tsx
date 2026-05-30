@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 
 interface Pt {
   x: string | number;
@@ -90,7 +91,7 @@ export default function IntelChart(cfg: ChartConfig) {
       )}
       <div className="relative w-full flex items-center justify-center" style={{ aspectRatio: `${W} / ${H}` }}>
         {loading ? (
-          <span className="font-sans text-[12px] text-text-faint">Loading…</span>
+          <div data-testid="chart-skeleton" className="shimmer absolute inset-0 rounded-sm" aria-label="Loading chart" />
         ) : !geom ? (
           <span className="font-sans text-[12px] text-text-faint">Data unavailable.</span>
         ) : (
@@ -124,13 +125,49 @@ export default function IntelChart(cfg: ChartConfig) {
             </defs>
             {kind !== "bar" ? (
               <>
-                {kind === "area" && <path d={geom.area} fill={`url(#ic-${accent.replace(/[^a-z]/gi, "")})`} />}
-                <path d={geom.line} fill="none" stroke={accent} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+                {kind === "area" && (
+                  <motion.path
+                    d={geom.area}
+                    fill={`url(#ic-${accent.replace(/[^a-z]/gi, "")})`}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 1, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                )}
+                <motion.path
+                  data-testid="intel-chart-path"
+                  d={geom.line}
+                  fill="none"
+                  stroke={accent}
+                  strokeWidth="1.75"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  whileInView={{ pathLength: 1, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 1.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                />
               </>
             ) : (
               geom.coords.map((c, i) => {
                 const bw = Math.max(2, ((W - PAD_L - PAD_R) / geom.coords.length) * 0.6);
-                return <rect key={i} x={c.x - bw / 2} y={c.y} width={bw} height={H - PAD_B - c.y} fill={accent} opacity="0.85" />;
+                return (
+                  <motion.rect
+                    key={i}
+                    x={c.x - bw / 2}
+                    y={c.y}
+                    width={bw}
+                    height={H - PAD_B - c.y}
+                    fill={accent}
+                    opacity="0.85"
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, delay: i * 0.025, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}
+                  />
+                );
               })
             )}
             {hi != null && geom.coords[hi] && (

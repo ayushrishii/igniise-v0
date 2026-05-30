@@ -8,9 +8,34 @@ import Logo from "./Logo";
 const LOGO_H = 300;
 const RISE_PX = 60;
 
+// Easter egg — the cursor becomes a tiny ASCII "igniise" over the footer logo.
+const ASCII_LINES = [
+  "  _            _ _",
+  " (_)__ _ _ _  (_|_)___ ___",
+  " | / _` | ' \\ | | (_-</ -_)",
+  " |_\\__, |_||_||_|_/__/\\___|",
+  "   |___/",
+];
+
+function buildEggCursor(color: string): string {
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const FS = 7;
+  const LH = 8;
+  const W = 124;
+  const H = ASCII_LINES.length * LH + 6;
+  const texts = ASCII_LINES.map(
+    (l, i) =>
+      `<text x="2" y="${(i + 1) * LH}" font-family="monospace" font-size="${FS}" fill="${color}" xml:space="preserve">${esc(l)}</text>`
+  ).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${texts}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 6 6, auto`;
+}
+
 export default function FooterLogo() {
   const sectionRef = useRef<HTMLElement>(null);
 
+  // Parallax rise on scroll (desktop only)
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -46,10 +71,33 @@ export default function FooterLogo() {
     };
   }, []);
 
+  // ASCII cursor easter egg (fine pointers only)
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const root = document.documentElement;
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.style.setProperty("--egg-cursor", buildEggCursor(dark ? "#9db6ee" : "#18206f"));
+    return () => {
+      root.classList.remove("footer-egg");
+    };
+  }, []);
+
+  const onEnter = () => {
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.documentElement.classList.add("footer-egg");
+    }
+  };
+  const onLeave = () => {
+    document.documentElement.classList.remove("footer-egg");
+  };
+
   return (
     <section
       ref={sectionRef}
       aria-label="igniise"
+      data-testid="footer-logo-easter-egg"
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
       className={[
         // Mobile: normal flow, auto height
         "flex items-center justify-center px-6 py-14",

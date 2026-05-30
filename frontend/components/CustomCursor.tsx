@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import DrawingCursorCanvas from "./DrawingCursorCanvas";
 
 /** Precision reticle cursor (desktop fine-pointers only). Expands over interactives. */
 export default function CustomCursor() {
@@ -68,6 +69,7 @@ export default function CustomCursor() {
   if (!enabled) return null;
   return (
     <>
+      <DrawingCursorCanvas />
       <div ref={dotRef} className="ig-cursor-dot" aria-hidden="true" />
       <div ref={ringRef} className="ig-cursor-ring" aria-hidden="true" />
     </>

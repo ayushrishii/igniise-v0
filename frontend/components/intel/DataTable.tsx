@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import CountUp from "./CountUp";
 
 interface Col {
   key: string;
@@ -93,7 +94,16 @@ export default function DataTable({ columns, rows, caption }: Props) {
                           style={{ width: `${Math.max(4, ((num - rg.min) / (rg.max - rg.min || 1)) * 56)}px`, background: "var(--accent)" }}
                         />
                       )}
-                      <span>{fmt(v, c)}</span>
+                      {(c.format === "number" || c.format === "pct") && !Number.isNaN(num) ? (
+                        <CountUp
+                          value={num}
+                          decimals={c.format === "pct" ? 2 : Number.isInteger(num) ? 0 : 2}
+                          prefix={c.format === "pct" && num >= 0 ? "+" : ""}
+                          suffix={c.format === "pct" ? "%" : ""}
+                        />
+                      ) : (
+                        <span>{fmt(v, c)}</span>
+                      )}
                     </div>
                   </td>
                 );

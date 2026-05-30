@@ -4,6 +4,7 @@ import IntelligenceCard from "@/components/IntelligenceCard";
 import SubscribeSection from "@/components/SubscribeSection";
 import SectionContainer from "@/components/SectionContainer";
 import FadeIn from "@/components/FadeIn";
+import Typewriter from "@/components/Typewriter";
 
 export const metadata: Metadata = {
   title: "Intelligence — igniise",
@@ -24,9 +25,11 @@ export default async function IntelligencePage() {
           <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent mb-4">
             Intelligence
           </p>
-          <h1 className="font-display font-semibold text-[clamp(32px,5vw,52px)] leading-[1.15] tracking-tight text-text-primary mb-6">
-            The Living Layer
-          </h1>
+          <Typewriter
+            as="h1"
+            text="The Living Layer"
+            className="font-display font-semibold text-[clamp(32px,5vw,52px)] leading-[1.15] tracking-tight text-text-primary mb-6 block"
+          />
           <p className="font-serif text-[17px] text-text-muted leading-[1.75] max-w-reader">
             Real-time economic signal, read through the architecture of capital.
           </p>

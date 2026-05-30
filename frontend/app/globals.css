@@ -492,6 +492,71 @@ html.cursor-down .ig-cursor-ring { width: 24px; height: 24px; margin: -12px 0 0 
 .magnetic { display: inline-flex; will-change: transform; }
 .hero-tape-dot { animation: live-pulse 1.9s ease-in-out infinite; }
 
+/* ─── Preloader meridian line (framer-driven scaleX) ────────────────────── */
+.preloader-line {
+  width: 220px;
+  height: 1px;
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, #6f8fe6, transparent);
+}
+
+/* ─── Mouse-following gradient · buttons ────────────────────────────────── */
+.spotlight-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.spotlight-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    150px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.32),
+    color-mix(in srgb, var(--accent-secondary) 50%, transparent) 32%,
+    transparent 66%
+  );
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-igniise);
+}
+.spotlight-btn:hover::before { opacity: 1; }
+.spotlight-btn > * { position: relative; z-index: 1; }
+
+/* ─── Mouse-following gradient · content cards ──────────────────────────── */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  transition: box-shadow 0.45s var(--ease-igniise), border-color 0.45s var(--ease-igniise);
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent-secondary) 18%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-igniise);
+}
+.spotlight-card:hover::before { opacity: 1; }
+.spotlight-card > * { position: relative; z-index: 1; }
+
+/* ─── Footer easter egg · ASCII cursor ──────────────────────────────────── */
+html.ig-cursor.footer-egg,
+html.ig-cursor.footer-egg * {
+  cursor: var(--egg-cursor, auto) !important;
+}
+html.footer-egg .ig-cursor-dot,
+html.footer-egg .ig-cursor-ring {
+  opacity: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preloader-meridian, .preloader-word, .preloader-fade {
     animation: none; opacity: 1; filter: none; width: 300px; letter-spacing: 0.18em;

@@ -214,7 +214,12 @@ export default function Hero() {
             <Link
               href="/intelligence"
               data-cursor
-              className="btn-sweep inline-flex items-center px-6 py-3 font-sans text-[11px] uppercase tracking-[0.18em] bg-accent text-surface-0"
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+              }}
+              className="spotlight-btn inline-flex items-center px-6 py-3 font-sans text-[11px] uppercase tracking-[0.18em] bg-accent text-surface-0"
             >
               <span>Read the Intelligence</span>
             </Link>
