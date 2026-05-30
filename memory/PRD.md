@@ -103,6 +103,17 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
   `@media (hover: hover)` and `transform`/`box-shadow`/`opacity` only (no jitter, no sticky touch
   hovers). Unified the About-page CTA onto `.spotlight-btn` so every public CTA shares one hover.
 
+### 2026-02 — Phase 2 complete · CMS block editor (iteration 6)
+- **Insert-block toolbar** in the Intelligence editor (`admin/IntelManager.tsx`): one-click
+  + KPI row / + Chart / + Callout / + Table buttons splice ready-to-render fenced templates at the
+  textarea caret (templates match the public `MarkdownContent` parser exactly).
+- **Live preview**: Write / Preview toggle renders the current body via `<MarkdownContent>` inside
+  the console — KPI count-up, live IntelChart, Callout, and DataTable all render in-editor before
+  publish. Verified live: insert all 4 → preview shows kpi/chart/table/callout = true.
+- **Drafter emits the table block**: `cms.py` `BLOCKS_GUIDE` now documents the `table` fence (and
+  raised the allowance to three blocks). Verified end-to-end — a live Claude draft returned a body
+  containing ```chart```, ```callout``` and ```table``` fences.
+
 ## Known cosmetic notes (non-blocking, pre-existing)
 - Hero WebGL `shaders` library emits TSL uniform names with `__` -> decorative effect degrades to the
   CSS grid/gradient fallback in WebGL2-only browsers. Not a regression.
@@ -110,8 +121,8 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
   falls back cleanly).
 
 ## Backlog
-- **P0 (next):** Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar (kpi/chart/callout/
-  table) + live block preview; add the ```table``` block to the Claude drafter `BLOCKS_GUIDE`.
+- **P0 (done · iteration 6):** ~~Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar
+  (kpi/chart/callout/table) + live block preview; add the table block to the Claude drafter.~~ ✅
 - **P1:** Explicit light/dark theme toggle (currently driven by `prefers-color-scheme` only — both
   themes render correctly but there is no user-facing switch).
 - **P1:** Dedicated Contact capture form (newsletter capture already live -> Mongo).

@@ -247,8 +247,10 @@ TYPE_LABEL = {
 
 
 BLOCKS_GUIDE = (
-    "You MAY embed up to two institutional blocks as fenced code blocks where they add analytical "
-    "rigour (omit them entirely if they would not). The body is Markdown; place each on its own lines:\n"
+    "You MAY embed up to three institutional blocks as fenced code blocks where they add analytical "
+    "rigour (omit any that would not earn their place). The body is Markdown; place each block on its "
+    "own lines with a blank line above and below. The JSON inside every fence MUST be valid, on a "
+    "single line, and use realistic values:\n"
     "- A KPI row (2-4 items):\n"
     '```kpi\n{"items":[{"label":"Brent","value":"$99","delta":"+3.2%","trend":"up","note":"USD/bbl"}]}\n```\n'
     "- A live chart (use real Yahoo symbols only: ^GSPC, ^IXIC, ^SSMI, ^STOXX50E, EURUSD=X, USDCHF=X, "
@@ -256,6 +258,13 @@ BLOCKS_GUIDE = (
     '```chart\n{"symbol":"GC=F","range":"6mo","interval":"1d","title":"Gold","kind":"area"}\n```\n'
     "- A callout (tone: alert | insight | note):\n"
     '```callout\n{"tone":"alert","title":"Stress-test","body":"One decisive sentence."}\n```\n'
+    "- A data table — columns use format text | number | pct; set heat:true to colour a numeric "
+    "column by value, bar:true to draw an in-cell magnitude bar; align numbers right:\n"
+    '```table\n{"caption":"Cross-asset stress map","columns":['
+    '{"key":"asset","label":"Asset","align":"left","format":"text"},'
+    '{"key":"move","label":"6M move","align":"right","format":"pct","heat":true},'
+    '{"key":"sens","label":"Sensitivity","align":"right","format":"number","bar":true}],'
+    '"rows":[{"asset":"Brent","move":18.4,"sens":9.2},{"asset":"Gold","move":11.1,"sens":3.1}]}\n```\n'
 )
 
 

@@ -1,12 +1,30 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type IntelItem } from "@/lib/adminApi";
+import MarkdownContent from "@/components/MarkdownContent";
 
 const TYPES = [
   { v: "architecture-read", l: "Architecture Read" },
   { v: "signal-brief", l: "Signal Brief" },
   { v: "structural-alert", l: "Structural Alert" },
 ];
+
+type BlockKind = "kpi" | "chart" | "callout" | "table";
+
+const BLOCK_BUTTONS: { kind: BlockKind; label: string }[] = [
+  { kind: "kpi", label: "KPI row" },
+  { kind: "chart", label: "Chart" },
+  { kind: "callout", label: "Callout" },
+  { kind: "table", label: "Table" },
+];
+
+// Ready-to-render fenced templates (match the public MarkdownContent parser exactly).
+const BLOCK_TEMPLATES: Record<BlockKind, string> = {
+  kpi: '\n\n```kpi\n{"items":[{"label":"Brent Crude","value":"$99.0","delta":"+3.2%","trend":"up","note":"USD / bbl"},{"label":"VIX","value":"31.2","delta":"+8.4%","trend":"up","note":"Volatility"},{"label":"USD / CHF","value":"0.781","delta":"-0.4%","trend":"down","note":"Swiss franc"}]}\n```\n\n',
+  chart: '\n\n```chart\n{"symbol":"BZ=F","range":"6mo","interval":"1d","title":"Brent Crude — six-month structure","kind":"area","caption":"Live · Brent front-month over six months"}\n```\n\n',
+  callout: '\n\n```callout\n{"tone":"alert","title":"Stress-test scenario","body":"One decisive sentence that earns its place."}\n```\n\n',
+  table: '\n\n```table\n{"caption":"Cross-asset stress map","columns":[{"key":"asset","label":"Asset","align":"left","format":"text"},{"key":"move","label":"6M move","align":"right","format":"pct","heat":true},{"key":"sens","label":"Route sensitivity","align":"right","format":"number","bar":true}],"rows":[{"asset":"Brent Crude","move":18.4,"sens":9.2},{"asset":"Gold","move":11.1,"sens":3.1},{"asset":"S&P 500","move":4.7,"sens":7.1}]}\n```\n\n',
+};
 
 const empty: Partial<IntelItem> = {
   type: "architecture-read",
@@ -147,9 +165,29 @@ function IntelEditor({
   const [busy, setBusy] = useState(false);
   const [brief, setBrief] = useState("");
   const [drafting, setDrafting] = useState(false);
+  const [mode, setMode] = useState<"write" | "preview">("write");
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const isEdit = Boolean(initial.id);
 
   const set = (k: keyof IntelItem, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
+
+  const insertBlock = (kind: BlockKind) => {
+    const snippet = BLOCK_TEMPLATES[kind];
+    const current = form.body ?? "";
+    const el = bodyRef.current;
+    const start = el?.selectionStart ?? current.length;
+    const end = el?.selectionEnd ?? current.length;
+    const next = current.slice(0, start) + snippet + current.slice(end);
+    set("body", next);
+    setMode("write");
+    requestAnimationFrame(() => {
+      const node = bodyRef.current;
+      if (!node) return;
+      node.focus();
+      const caret = start + snippet.length;
+      node.setSelectionRange(caret, caret);
+    });
+  };
 
   const generate = async () => {
     if (!brief.trim()) return;
@@ -189,7 +227,7 @@ function IntelEditor({
     "w-full bg-transparent border px-3 py-2 font-sans text-[14px] text-text-primary outline-none focus:border-accent transition-colors";
 
   return (
-    <form data-testid="intel-editor" onSubmit={save} className="max-w-[820px] flex flex-col gap-5">
+    <form data-testid="intel-editor" onSubmit={save} className="max-w-[920px] flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <h2 className="font-display font-semibold text-[22px] tracking-tight text-text-primary">
           {isEdit ? "Edit piece" : "New piece"}
@@ -251,10 +289,70 @@ function IntelEditor({
         </label>
       </div>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Body · Markdown</span>
-        <textarea data-testid="intel-body" className={`${inputCls} font-mono text-[13px] leading-[1.7]`} style={{ borderColor: "var(--hairline)" }} rows={18} value={form.body ?? ""} onChange={(e) => set("body", e.target.value)} />
-      </label>
+      {/* Body · Markdown — insert-block toolbar + live preview */}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Body · Markdown</span>
+          <div className="flex items-center border" style={{ borderColor: "var(--hairline)" }}>
+            <button
+              type="button"
+              data-testid="body-mode-write"
+              onClick={() => setMode("write")}
+              className={`px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.12em] transition-colors ${mode === "write" ? "bg-accent text-white" : "text-text-muted hover:text-accent"}`}
+            >
+              Write
+            </button>
+            <button
+              type="button"
+              data-testid="body-mode-preview"
+              onClick={() => setMode("preview")}
+              className={`px-3 py-1.5 font-sans text-[10px] uppercase tracking-[0.12em] transition-colors ${mode === "preview" ? "bg-accent text-white" : "text-text-muted hover:text-accent"}`}
+            >
+              Preview
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-text-faint mr-1">Insert block</span>
+          {BLOCK_BUTTONS.map((b) => (
+            <button
+              key={b.kind}
+              type="button"
+              data-testid={`insert-${b.kind}-btn`}
+              onClick={() => insertBlock(b.kind)}
+              className="px-3 py-1.5 border font-sans text-[10px] uppercase tracking-[0.12em] text-text-muted hover:border-accent hover:text-accent transition-colors"
+              style={{ borderColor: "var(--hairline)" }}
+            >
+              + {b.label}
+            </button>
+          ))}
+        </div>
+
+        {mode === "write" ? (
+          <textarea
+            ref={bodyRef}
+            data-testid="intel-body"
+            className={`${inputCls} font-mono text-[13px] leading-[1.7]`}
+            style={{ borderColor: "var(--hairline)" }}
+            rows={18}
+            value={form.body ?? ""}
+            onChange={(e) => set("body", e.target.value)}
+          />
+        ) : (
+          <div
+            data-testid="intel-body-preview"
+            className="border px-6 py-7 md:px-8 max-h-[640px] overflow-y-auto"
+            style={{ borderColor: "var(--hairline)", background: "var(--surface-0)" }}
+          >
+            {form.body?.trim() ? (
+              <MarkdownContent body={form.body} />
+            ) : (
+              <p className="font-sans text-[13px] text-text-faint">Nothing to preview yet — write or insert a block.</p>
+            )}
+          </div>
+        )}
+      </div>
 
       {error && <p data-testid="editor-error" className="font-sans text-[12px] text-signal-alert">{error}</p>}
 
