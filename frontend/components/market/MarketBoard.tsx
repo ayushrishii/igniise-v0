@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Sparkline from "./Sparkline";
+import InstrumentDetail from "./InstrumentDetail";
 import {
   formatPct,
   formatPrice,
@@ -15,6 +16,7 @@ const POLL_MS = 30_000;
 export default function MarketBoard({ initial }: { initial: MarketData | null }) {
   const [data, setData] = useState<MarketData | null>(initial);
   const [flash, setFlash] = useState(false);
+  const [selected, setSelected] = useState<Reading | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -75,17 +77,21 @@ export default function MarketBoard({ initial }: { initial: MarketData | null })
             </p>
             <div className="divide-y" style={{ borderColor: "var(--hairline)" }}>
               {group.rows.map((r) => (
-                <MarketRow key={r.symbol} r={r} />
+                <MarketRow key={r.symbol} r={r} onSelect={setSelected} />
               ))}
             </div>
           </div>
         ))}
       </div>
+
+      {selected && (
+        <InstrumentDetail reading={selected} onClose={() => setSelected(null)} />
+      )}
     </div>
   );
 }
 
-function MarketRow({ r }: { r: Reading }) {
+function MarketRow({ r, onSelect }: { r: Reading; onSelect: (r: Reading) => void }) {
   const prevRef = useRef<number>(r.price);
   const [dir, setDir] = useState<"up" | "down" | null>(null);
   const color = signalColor(r.changePct);
@@ -110,7 +116,16 @@ function MarketRow({ r }: { r: Reading }) {
   return (
     <div
       data-testid={`market-row-${r.symbol}`}
-      className={`market-row group/row grid grid-cols-[1.5fr_1fr_auto] md:grid-cols-[1.6fr_0.9fr_108px_0.7fr] items-center gap-3 md:gap-5 px-1 py-3 ${
+      onClick={() => onSelect(r)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(r);
+        }
+      }}
+      className={`market-row group/row grid grid-cols-[1.5fr_1fr_auto] md:grid-cols-[1.6fr_0.9fr_108px_0.7fr] items-center gap-3 md:gap-5 px-1 py-3 cursor-pointer ${
         dir === "up" ? "tick-up" : dir === "down" ? "tick-down" : ""
       }`}
     >

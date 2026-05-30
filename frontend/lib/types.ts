@@ -9,6 +9,7 @@ export interface IntelligenceImage {
 }
 
 export interface IntelligenceMeta {
+  id?: string;
   slug: string;
   type: IntelligenceType;
   title: string;
@@ -16,5 +17,11 @@ export interface IntelligenceMeta {
   updatedAt: string;
   excerpt: string;
   readTime: number; // minutes
-  image?: IntelligenceImage;
+  image?: IntelligenceImage | null;
+  status?: "draft" | "published";
+}
+
+export interface IntelligenceFull extends IntelligenceMeta {
+  body: string;
+  author?: string;
 }

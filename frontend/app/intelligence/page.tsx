@@ -11,8 +11,10 @@ export const metadata: Metadata = {
     "Real-time economic signal, read through the architecture of capital.",
 };
 
-export default function IntelligencePage() {
-  const pieces = getAllIntelligenceMeta();
+export const dynamic = "force-dynamic";
+
+export default async function IntelligencePage() {
+  const pieces = await getAllIntelligenceMeta();
 
   return (
     <div className="pt-[72px]">

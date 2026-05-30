@@ -1,17 +1,18 @@
 import Link from "next/link";
 import GoldRule from "./GoldRule";
 import SubscribeSection from "./SubscribeSection";
+import MarkdownContent from "./MarkdownContent";
 import { formatDate, getTypeLabel } from "@/lib/content";
 import type { IntelligenceMeta } from "@/lib/types";
 
 interface IntelligenceReaderProps {
   meta: IntelligenceMeta;
-  children: React.ReactNode;
+  body: string;
 }
 
 export default function IntelligenceReader({
   meta,
-  children,
+  body,
 }: IntelligenceReaderProps) {
   return (
     <div className="pt-[72px]">
@@ -63,7 +64,7 @@ export default function IntelligenceReader({
 
       {/* Article body */}
       <div className="py-16" style={{ paddingLeft: "clamp(48px, 8vw, 120px)", paddingRight: "clamp(48px, 8vw, 120px)" }}>
-        <div className="prose-content">{children}</div>
+        <div className="prose-content"><MarkdownContent body={body} /></div>
 
         {/* Closing rule */}
         <div className="mt-16 pt-8 border-t flex flex-col gap-4" style={{ borderColor: "var(--hairline)" }}>

@@ -1,3 +1,5 @@
+"use client";
+import { usePathname } from "next/navigation";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import FooterLogo from "./FooterLogo";
@@ -5,11 +7,21 @@ import FooterLogo from "./FooterLogo";
 // FOOTER_LOGO_H must stay in sync with lg:h-[300px] in FooterLogo.tsx
 const FOOTER_LOGO_H = 300;
 
-export default function PageShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PageShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  // The CMS console gets clean chrome — no marketing nav / footer / smooth-scroll.
+  if (pathname?.startsWith("/admin")) {
+    return (
+      <main
+        id="main-content"
+        style={{ position: "relative", zIndex: 1, background: "var(--surface-1)", minHeight: "100vh" }}
+      >
+        {children}
+      </main>
+    );
+  }
+
   return (
     <>
       {/* z-index: 1 stacking context covers the fixed FooterLogo (z-index: 0) */}

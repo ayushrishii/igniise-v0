@@ -4,8 +4,8 @@ import IntelligenceCard from "./IntelligenceCard";
 import SectionContainer from "./SectionContainer";
 import FadeIn from "./FadeIn";
 
-export default function IntelligencePreview() {
-  const pieces = getAllIntelligenceMeta().slice(0, 3);
+export default async function IntelligencePreview() {
+  const pieces = (await getAllIntelligenceMeta()).slice(0, 3);
 
   return (
     <section

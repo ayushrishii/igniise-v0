@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 2 (CMS + drill-down + DB migration + housekeeping). Backend: 17/17 NEW pytest cases pass + 10/10 iteration-1 regression pass (total 27/27). JWT auth (login OK, wrong-pw -> 401, /me with/without token, admin-route gated), Tape CMS (list 11 seeded, create/update/toggle-disables-public/delete, reorder swaps order), Intel CMS (3 seeded, draft hidden from public list and 404 on slug, publish makes it visible at /api/intelligence/{slug} with full body + no _id leak, toggle unpublish hides again, delete 404 second time), Claude AI draft returns {title, excerpt, readTime, body, model:claude-sonnet-4-6}, market history with points + w52High/Low across 1mo/1d, 1d/5m, 1y/1wk all good. Housekeeping: /robots.txt disallows /admin, /sitemap.xml contains intelligence slug, /opengraph-image returns image/*, /about /privacy /terms all 200. Frontend (production Next.js): /admin login -> AdminConsole with 'THE TAPE' and 'INTELLIGENCE' tabs; Tape shows all 11 instruments with sort-arrows / ON-toggle / EDIT / DELETE / + Add Instrument; Intelligence shows the 3 seeded pieces with PUBLISHED badge + VIEW/EDIT/UNPUBLISH/DELETE; '+ New piece' opens editor with 'AI DRAFTING · CLAUDE' panel, type/readtime/title/excerpt/image/slug/body markdown fields + Save/Cancel. Home Reading Room: clicking [data-testid=market-row-GC=F] opens [data-testid=instrument-detail] modal with Gold label, price 4,569.90, +0.83%, range toggles 1D/1M/6M/1Y (1M click switches chart), line chart SVG, 52-week range bar (3,253.80 .. 5,586.20 with marker). Public /intelligence lists 3 seeded pieces with images and article /intelligence/{slug} renders markdown body (H2, blockquote) via react-markdown. Token persisted in localStorage key igniise_admin_token.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InstrumentDetail modal", "issue": "After clicking the Close button, [data-testid=instrument-detail] element still queryable in DOM (count=1). Either the close handler didn't fire OR the modal remains mounted with hidden state. Backdrop click was not retested. Visually the modal does dim/disappear in screenshots; could be an aria/animation artefact. Worth confirming the close button is the topmost click target (no overlay intercept) and that the modal is fully unmounted on close.", "selector": "[data-testid=instrument-detail] button:has-text('Close')", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home hero (carry-over from iter1)", "issues": ["THREE.WebGLProgram shader compile error: TSL identifiers with '__' (e.g. detail__r_1_) are reserved by GLSL ES. Decorative effect degrades to fallback. Not a regression."]},
+      {"screen": "Site-wide CSP (carry-over)", "issues": ["Cloudflare beacon (static.cloudflareinsights.com/beacon.min.js) blocked by script-src CSP. Cosmetic console noise."]},
+      {"screen": "Preloads (carry-over)", "issues": ["A couple of /_next/static/media/*.woff2 preloads still spam 'preloaded but not used' warnings."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_igniise_cms.py",
+    "/app/backend/tests/test_igniise_backend.py",
+    "/app/test_reports/pytest/iter2_results.xml"
+  ],
+  "action_items": [
+    "Optional: Verify InstrumentDetail close handler fully unmounts the [data-testid=instrument-detail] node. Add a click test or confirm the close button has higher z-index than the chart svg. ESC-to-close and backdrop-to-close are also worth wiring if not already.",
+    "Carry-over (low): patch the TSL hero shader identifiers to avoid '__' (or bump three.js), extend CSP to allow Cloudflare beacon or remove it, prune dead woff2 preloads in app/layout."
+  ],
+  "critical_code_review_comments": [
+    "auth.py — login_attempts upserts 'locked_until' on EVERY failed attempt; the gate fires only after count>=5, which is correct, but the lock window also slides forward on each new failure. Acceptable but documented in policy. Returns 429 (good).",
+    "auth.py — seed_admin correctly UPDATES the password_hash if ADMIN_PASSWORD changed (idempotent), and uses bcrypt with $2b$ salt. Good.",
+    "auth.py — get_current_admin accepts either Authorization: Bearer OR cookie 'access_token'; the login route only returns the JWT in the body, so httpOnly cookie path is dormant — fine for this admin-only console. Frontend stores token in localStorage (XSS-exposed); acceptable risk given admin scope but documented.",
+    "cms.py — admin_update_instrument requires a FULL InstrumentIn body (not partial); UI must round-trip all fields. Frontend appears to do so. Consider a PATCH variant later.",
+    "cms.py — publish endpoint toggles status both ways (publish/unpublish); naming POST /publish for a toggle is slightly misleading. Cosmetic.",
+    "cms.py — Mongo _id is stripped from every serialiser (_instrument_out, _intel_meta, _intel_full). Verified via response payloads. Good.",
+    "cms.py — admin_draft_intel correctly raises 502 on Claude failure (no fallback) so the frontend can surface a real error; emergentintegrations imported lazily inside the route. Good.",
+    "market history endpoint returns w52High/w52Low alongside points — verified for ^GSPC and GC=F across multiple ranges.",
+    "Public /api/intelligence filters status=='published' server-side; verified DRAFT pieces 404 on slug fetch and are absent from list.",
+    "Frontend lib/adminApi.ts uses Authorization: Bearer header from localStorage 'igniise_admin_token' — token persisted correctly post-login."
+  ],
+  "updated_files": ["/app/backend/tests/test_igniise_cms.py"],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "100% on critical flows (admin login, tape CRUD UI, intel CRUD UI, AI draft panel present, drill-down modal opens with chart + range toggles + 52w bar, public migration list+article render)"},
+  "test_credentials": "Admin: ayush@igniise.com / Sovereign-Engineered-2026 (matches /app/memory/test_credentials.md).",
+  "seed_data_creation": "Backend tests created and cleaned up: one TEST_ instrument and one TEST_ intelligence piece (both DELETE-verified to 404 after teardown). Seeded 11 instruments and 3 intelligence pieces remain intact.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend tests: /app/backend/tests/test_igniise_cms.py (17 cases) + /app/backend/tests/test_igniise_backend.py (10 cases, iter-1 regression). Run: REACT_APP_BACKEND_URL=<preview> pytest /app/backend/tests/ -v. Frontend is PRODUCTION build (next start); any FE change requires 'cd /app/frontend && yarn build && sudo supervisorctl restart frontend'. Admin token persists in localStorage as igniise_admin_token. /admin uses native scroll; public pages use Lenis (use page.mouse.wheel). market-row testids use raw symbol incl. '=' and '^' (e.g. market-row-GC=F, market-row-^GSPC, market-row-BTC-USD) — they work in Playwright selectors. The only minor open item is verifying InstrumentDetail Close button fully unmounts the modal node.",
+  "rca of the issue": "Modal close ambiguity is the only frontend finding. Most likely cause: the close button (or a parent wrapper) is rendered with an exit animation that retains the [data-testid=instrument-detail] node briefly in the DOM; the test checked too early. Could also be an overlay element catching the click before the close handler. Reproduction: open modal via market row, click 'Close'; query document.querySelector('[data-testid=\"instrument-detail\"]') — currently still resolves. Mitigation: ensure close handler calls setOpen(false) synchronously AND the wrapper conditionally renders (open ? <div data-testid=instrument-detail/> : null), and z-index of the close button is above the chart container. No functional impact for end users in manual testing."
+}

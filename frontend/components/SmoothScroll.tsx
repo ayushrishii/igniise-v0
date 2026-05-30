@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function SmoothScroll() {
+  const pathname = usePathname();
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let cleanup: (() => void) | undefined;
@@ -32,7 +35,7 @@ export default function SmoothScroll() {
     })();
 
     return () => cleanup?.();
-  }, []);
+  }, [pathname]);
 
   return null;
 }

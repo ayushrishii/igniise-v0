@@ -4,6 +4,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/intelligence", label: "Intelligence" },
   { href: "/thesis", label: "Thesis" },
+  { href: "/about", label: "About" },
   { href: "/subscribe", label: "Subscribe" },
 ];
 

@@ -14,7 +14,6 @@ export const metadata: Metadata = {
     title: "igniise — Not managed. Engineered.",
     description:
       "Reference-grade intelligence for sovereign-scale capital. Live cross-asset readings and architecture-grade editorial.",
-    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 };
 
