@@ -87,7 +87,7 @@ export default function InstrumentDetail({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[760px] p-7 md:p-9 border relative"
+        className="w-full max-w-[760px] max-h-[92vh] overflow-y-auto p-7 md:p-9 border relative"
         style={{ borderColor: "var(--hairline-accent)", background: "var(--surface-0)" }}
       >
         <button

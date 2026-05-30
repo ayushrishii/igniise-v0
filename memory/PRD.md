@@ -38,6 +38,15 @@ IP. Follow-on: agentic CMS, market drill-down, housekeeping.
   /admin), About / Privacy / Terms pages.
 - Testing: backend **27/27**, frontend 100% on all critical flows. Close-button unmount verified (1→0).
 
+### 2026-01 — UX elevation Phase 1 (shader + preloader + hero)
+- Bespoke OGL WebGL hero field (Liquid Mercury + faint Capital Field) replacing the broken `shaders`
+  library — DPR-capped, paused offscreen/hidden, reduced-motion static frame, cursor-reactive.
+- "Tape Calibration" preloader (first visit/session, skippable, reduced-motion bypass); custom cursor
+  reticle; magnetic CTAs; live hero tape; opacity-only route transitions (`app/template.tsx`, skips /admin).
+- Tested 7/7, no regressions (drill-down modal stays `position:fixed` under the transition wrapper).
+- **Phase 2 next:** institutional Intelligence components (KPI cards, embeddable charts, callouts,
+  sticky TOC + progress, AI Key-Takeaways, then heat-map data tables). See `/app/memory/PRD_phase.md`.
+
 ## Known cosmetic notes (non-blocking, pre-existing)
 - Hero WebGL `shaders` library emits TSL uniform names with `__` -> decorative effect degrades to the
   CSS grid/gradient fallback in WebGL2-only browsers. Not a regression.
