@@ -167,6 +167,7 @@ export default function SubscribePageForm() {
       <button
         type="submit"
         disabled={submitting}
+        data-magnetic
         className="btn-sweep w-full py-4 font-sans text-[11px] uppercase tracking-[0.22em] bg-accent text-surface-0 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
       >
         <span>{submitting ? "—" : "Request Access"}</span>

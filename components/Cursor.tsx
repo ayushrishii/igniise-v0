@@ -23,14 +23,37 @@ export default function Cursor() {
 
       let firstMove = true;
 
+      const MAGNET_RADIUS = 40;
+      const MAGNET_STRENGTH = 0.35;
+
+      const computeMagnet = (px: number, py: number): { x: number; y: number } => {
+        const magnetics = document.querySelectorAll<HTMLElement>("[data-magnetic]");
+        for (const el of magnetics) {
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = cx - px;
+          const dy = cy - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < MAGNET_RADIUS) {
+            return {
+              x: px + dx * MAGNET_STRENGTH,
+              y: py + dy * MAGNET_STRENGTH,
+            };
+          }
+        }
+        return { x: px, y: py };
+      };
+
       const handleMove = (e: PointerEvent) => {
+        const { x, y } = computeMagnet(e.clientX, e.clientY);
         if (firstMove) {
-          gsap.set(root, { x: e.clientX, y: e.clientY });
+          gsap.set(root, { x, y });
           root.dataset.ready = "true";
           firstMove = false;
         } else {
-          quickX(e.clientX);
-          quickY(e.clientY);
+          quickX(x);
+          quickY(y);
         }
       };
 

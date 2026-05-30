@@ -131,6 +131,7 @@ export default function IntelligenceCard({
               </p>
               <span
                 data-read-link
+                data-magnetic
                 className="intelligence-card-read link-sweep relative font-sans text-[11px] uppercase tracking-[0.18em] text-accent mt-6 inline-block"
               >
                 Read →
