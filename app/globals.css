@@ -317,8 +317,17 @@
     height: 0;
     pointer-events: none;
     z-index: 9999;
-    /* translate3d driven by JS; centering happens on the ring element */
-    will-change: transform;
+    opacity: 0;
+    transition: opacity 200ms linear;
+    will-change: transform, opacity;
+  }
+
+  .cursor-root[data-ready="true"] {
+    opacity: 1;
+  }
+
+  .cursor-root[data-offscreen="true"] {
+    opacity: 0;
   }
 
   .cursor-hover-scale {
