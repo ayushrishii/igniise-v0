@@ -119,15 +119,30 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
   CSS grid/gradient fallback in WebGL2-only browsers. Not a regression.
 - Cloudflare beacon blocked by CSP (platform-injected). A couple of legacy font preloads 404 (text
   falls back cleanly).
+- Theme: the JS-canvas accents (drawing-cursor ink, preloader particles) still follow OS
+  `prefers-color-scheme`, not the explicit toggle. Core CSS-variable surfaces follow the toggle.
+
+### 2026-02 — P1 batch: Contact, Theme toggle, Image upload + Audience CMS (iteration 6b)
+- **Contact capture**: `/contact` page + `ContactForm` -> `POST /api/contact` (honeypot, email/length
+  validation) persists to Mongo `contacts`. New "Contact" link in Nav + mobile overlay.
+- **Light/Dark theme toggle** (`ThemeToggle.tsx`): explicit switch in Nav + mobile overlay, persisted
+  to `localStorage('igniise-theme')`, drives `<html data-theme>`. globals.css refactored with
+  `@custom-variant dark` + `:root[data-theme="dark"]` tokens and an OS-pref fallback; pre-paint inline
+  script in `layout.tsx` + `suppressHydrationWarning` prevents FOUC and React #418.
+- **Image upload (object storage)**: new `backend/storage.py` (Emergent object storage via
+  `EMERGENT_LLM_KEY`). `POST /api/admin/upload` (admin, image-type + 8MB validated) -> `db.files` ->
+  returns `/api/files/<path>`; public `GET /api/files/{path}` serves bytes. Editor cover-image block
+  has upload button + preview; `<Image unoptimized>` for `/api/` srcs. 
+- **Audience CMS**: new admin "Audience" tab — subscribers table + CSV export, and a contact inbox
+  (`GET /api/admin/subscribers`, `GET /api/admin/contacts`).
+- Tested (iteration 6): backend 21/21 pytest green; frontend 100% on all 4 features + 4 regressions;
+  no hydration errors in either theme; object-storage upload→serve round-trip verified.
 
 ## Backlog
-- **P0 (done · iteration 6):** ~~Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar
-  (kpi/chart/callout/table) + live block preview; add the table block to the Claude drafter.~~ ✅
-- **P1:** Explicit light/dark theme toggle (currently driven by `prefers-color-scheme` only — both
-  themes render correctly but there is no user-facing switch).
-- **P1:** Dedicated Contact capture form (newsletter capture already live -> Mongo).
-- **P1:** Image upload for Intelligence (currently URL field); CMS subscriber list view; PATCH (partial)
-  instrument update; richer markdown toolbar/preview in the editor.
+- **P0 (done · iteration 6):** ~~CMS insert-block toolbar + live preview + drafter table block.~~ ✅
+- **P1 (done · iteration 6):** ~~Light/dark theme toggle.~~ ✅  ~~Contact capture form.~~ ✅
+  ~~Image upload for Intelligence + CMS subscriber/contact view.~~ ✅
+- **P1:** PATCH (partial) instrument update; inline JSON validation per block in the editor.
 - **P1:** Personalised daily "Reading" per principal's instrument set (conversion engine).
 - **P2:** Buttondown key in prod; Lighthouse 90+; prune font preloads.
 - **Refactor:** remove the unused `shaders` npm dependency (replaced by `ogl`).
