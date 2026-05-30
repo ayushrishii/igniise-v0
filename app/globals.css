@@ -366,6 +366,14 @@
   @media (hover: none) {
     .cursor-root { display: none; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-hover-scale,
+    .cursor-click,
+    .cursor-ring {
+      transition: none !important;
+    }
+  }
 }
 
 /* ─── Base resets ───────────────────────────────────────── */

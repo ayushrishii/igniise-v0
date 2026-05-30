@@ -4,12 +4,22 @@ import { useEffect, useRef } from "react";
 const HOVER_SELECTOR =
   'a, button, [role="button"], [data-interactive], input, textarea, label, select, .intelligence-card';
 
+const MAGNET_RADIUS = 40;
+const MAGNET_STRENGTH = 0.35;
+
 export default function Cursor() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Touch / no-hover devices: do not mount any logic. CSS also hides the
+    // element via @media (hover: none).
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover)").matches) return;
+
     const root = rootRef.current;
     if (!root) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let cleanup = () => {};
 
@@ -18,15 +28,17 @@ export default function Cursor() {
 
       const clickEl = root.querySelector<HTMLDivElement>(".cursor-click");
 
-      const quickX = gsap.quickTo(root, "x", { duration: 0.18, ease: "power3" });
-      const quickY = gsap.quickTo(root, "y", { duration: 0.18, ease: "power3" });
+      const quickX = reduced
+        ? null
+        : gsap.quickTo(root, "x", { duration: 0.18, ease: "power3" });
+      const quickY = reduced
+        ? null
+        : gsap.quickTo(root, "y", { duration: 0.18, ease: "power3" });
 
       let firstMove = true;
 
-      const MAGNET_RADIUS = 40;
-      const MAGNET_STRENGTH = 0.35;
-
       const computeMagnet = (px: number, py: number): { x: number; y: number } => {
+        if (reduced) return { x: px, y: py };
         const magnetics = document.querySelectorAll<HTMLElement>("[data-magnetic]");
         for (const el of magnetics) {
           const rect = el.getBoundingClientRect();
@@ -51,6 +63,10 @@ export default function Cursor() {
           gsap.set(root, { x, y });
           root.dataset.ready = "true";
           firstMove = false;
+          return;
+        }
+        if (reduced || !quickX || !quickY) {
+          gsap.set(root, { x, y });
         } else {
           quickX(x);
           quickY(y);
@@ -83,13 +99,19 @@ export default function Cursor() {
       };
 
       const handleDown = () => {
-        if (!clickEl) return;
+        if (!clickEl || reduced) return;
         gsap.to(clickEl, { scale: 0.85, duration: 0.12, ease: "power2.out" });
       };
 
       const handleUp = () => {
-        if (!clickEl) return;
+        if (!clickEl || reduced) return;
         gsap.to(clickEl, { scale: 1, duration: 0.2, ease: "power2.out" });
+      };
+
+      const handleVisibility = () => {
+        if (document.visibilityState === "hidden") {
+          root.dataset.offscreen = "true";
+        }
       };
 
       window.addEventListener("pointermove", handleMove);
@@ -99,6 +121,7 @@ export default function Cursor() {
       document.addEventListener("pointerout", handleOut);
       window.addEventListener("pointerdown", handleDown);
       window.addEventListener("pointerup", handleUp);
+      document.addEventListener("visibilitychange", handleVisibility);
 
       cleanup = () => {
         window.removeEventListener("pointermove", handleMove);
@@ -108,6 +131,7 @@ export default function Cursor() {
         document.removeEventListener("pointerout", handleOut);
         window.removeEventListener("pointerdown", handleDown);
         window.removeEventListener("pointerup", handleUp);
+        document.removeEventListener("visibilitychange", handleVisibility);
       };
     })();
 
