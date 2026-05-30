@@ -3,12 +3,14 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import MobileNavOverlay from "./MobileNavOverlay";
 
 const NAV_LINKS = [
   { href: "/intelligence", label: "Intelligence" },
   { href: "/thesis", label: "Thesis" },
   { href: "/subscribe", label: "Subscribe" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Nav() {
@@ -74,16 +76,20 @@ export default function Nav() {
               </Link>
             );
           })}
+          <ThemeToggle className="ml-2" />
         </nav>
 
-        <button
-          className="md:hidden font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          Menu
-        </button>
+        <div className="md:hidden flex items-center gap-4">
+          <ThemeToggle />
+          <button
+            className="font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            Menu
+          </button>
+        </div>
       </header>
 
       <MobileNavOverlay open={mobileOpen} onClose={() => setMobileOpen(false)} />

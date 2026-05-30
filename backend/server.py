@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import httpx
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel
@@ -21,6 +21,7 @@ from db import get_db
 from auth import router as auth_router, seed_admin
 from market import router as market_router
 from cms import router as cms_router, seed_instruments, seed_intelligence, enrich_showcase
+from storage import get_object, init_storage
 
 
 @asynccontextmanager
@@ -37,6 +38,7 @@ async def lifespan(app: FastAPI):
     await seed_instruments(db)
     await seed_intelligence(db)
     await enrich_showcase(db)
+    await init_storage()
     yield
     client.close()
 
@@ -99,3 +101,49 @@ async def subscribe(payload: SubscribeIn, db=Depends(get_db)):
             pass
 
     return {"ok": True}
+
+
+class ContactIn(BaseModel):
+    name: str | None = None
+    email: str | None = None
+    organisation: str | None = None
+    message: str | None = None
+    website: str | None = None  # honeypot
+
+
+@app.post("/api/contact")
+async def contact(payload: ContactIn, db=Depends(get_db)):
+    if payload.website:
+        return {"ok": True}
+
+    name = (payload.name or "").strip()
+    email = (payload.email or "").strip().lower()
+    message = (payload.message or "").strip()
+    if not name or not EMAIL_RE.match(email) or len(message) < 10:
+        return {"ok": False, "error": "Add your name, a valid email, and a short message (10+ chars)."}
+
+    await db.contacts.insert_one({
+        "name": name[:160],
+        "email": email,
+        "organisation": (payload.organisation or "").strip()[:160],
+        "message": message[:4000],
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"ok": True}
+
+
+@app.get("/api/files/{path:path}")
+async def serve_file(path: str, db=Depends(get_db)):
+    """Serve a CMS-uploaded image. Public (published cover images); DB gates valid paths."""
+    record = await db.files.find_one({"storage_path": path, "is_deleted": False})
+    if not record:
+        raise HTTPException(status_code=404, detail="Not found")
+    try:
+        data, content_type = await get_object(path)
+    except Exception as exc:
+        raise HTTPException(status_code=404, detail="Not found") from exc
+    return Response(
+        content=data,
+        media_type=record.get("content_type") or content_type,
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )

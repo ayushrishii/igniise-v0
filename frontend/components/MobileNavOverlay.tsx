@@ -3,11 +3,13 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import FocusLock from "react-focus-lock";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/intelligence", label: "Intelligence" },
   { href: "/thesis", label: "Thesis" },
   { href: "/subscribe", label: "Subscribe" },
+  { href: "/contact", label: "Contact" },
 ];
 
 interface MobileNavOverlayProps {
@@ -83,6 +85,14 @@ export default function MobileNavOverlay({
             </div>
           ))}
         </nav>
+
+        <div
+          className="mt-8 flex items-center gap-3"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-text-faint">Theme</span>
+          <ThemeToggle />
+        </div>
       </div>
     </FocusLock>
   );

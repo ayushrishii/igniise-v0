@@ -3,13 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type AdminUser } from "@/lib/adminApi";
 import TapeManager from "./TapeManager";
 import IntelManager from "./IntelManager";
+import AudienceManager from "./AudienceManager";
 
 type AuthState = "checking" | "in" | "out";
 
 export default function AdminConsole() {
   const [auth, setAuth] = useState<AuthState>("checking");
   const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [tab, setTab] = useState<"tape" | "intel">("tape");
+  const [tab, setTab] = useState<"tape" | "intel" | "audience">("tape");
 
   useEffect(() => {
     // Session is an httpOnly cookie — validate it via /auth/me.
@@ -89,7 +90,7 @@ export default function AdminConsole() {
 
       {/* Tabs */}
       <nav className="flex gap-1 px-6 md:px-10 pt-6">
-        {(["tape", "intel"] as const).map((t) => (
+        {(["tape", "intel", "audience"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -101,13 +102,13 @@ export default function AdminConsole() {
                 : "text-text-muted border-transparent hover:text-text-primary"
             }`}
           >
-            {t === "tape" ? "The Tape" : "Intelligence"}
+            {t === "tape" ? "The Tape" : t === "intel" ? "Intelligence" : "Audience"}
           </button>
         ))}
       </nav>
 
       <div className="px-6 md:px-10 py-8">
-        {tab === "tape" ? <TapeManager /> : <IntelManager />}
+        {tab === "tape" ? <TapeManager /> : tab === "intel" ? <IntelManager /> : <AudienceManager />}
       </div>
     </div>
   );

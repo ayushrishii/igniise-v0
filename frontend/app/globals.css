@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Theme override: explicit data-theme="dark" drives the `dark:` variant + tokens.
+   The pre-paint script in layout always sets data-theme, defaulting to the OS preference. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ─── Light mode (default) ─────────────────────────────── */
 :root {
   --surface-0: #fcfffc;
@@ -21,8 +25,28 @@
 }
 
 /* ─── Dark mode ─────────────────────────────────────────── */
+/* Shared dark tokens — applied for an explicit choice OR the OS preference (when unset). */
+:root[data-theme="dark"],
+:root[data-theme="dark"] body {
+  --surface-0: #04080f;
+  --surface-1: #080e18;
+  --surface-2: #0e1622;
+  --text-primary: #fcfffc;
+  --text-secondary: rgba(252, 255, 252, 0.7);
+  --text-muted: rgba(252, 255, 252, 0.45);
+  --text-faint: rgba(252, 255, 252, 0.25);
+  --accent: #628be4;
+  --accent-hover: #7da0ed;
+  --accent-faint: rgba(98, 139, 228, 0.12);
+  --accent-secondary: #18206f;
+  --hairline: rgba(252, 255, 252, 0.06);
+  --hairline-accent: rgba(98, 139, 228, 0.12);
+  --signal-alert: #e07b77;
+  --signal-positive: #6db88f;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --surface-0: #04080f;
     --surface-1: #080e18;
     --surface-2: #0e1622;

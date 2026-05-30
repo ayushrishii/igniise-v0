@@ -128,6 +128,7 @@ function StackCard({ piece, index }: { piece: IntelligenceMeta; index: number })
               sizes="(min-width: 768px) 44vw, 100vw"
               className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
               priority={index === 0}
+              unoptimized={piece.image.src.startsWith("/api/")}
             />
           ) : (
             <div

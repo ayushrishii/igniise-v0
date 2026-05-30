@@ -3,20 +3,81 @@ from __future__ import annotations
 
 import hashlib
 import re
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 
 from auth import get_current_admin
 from config import EMERGENT_LLM_KEY
 from db import get_db
 from market import SYSTEM_VOICE, bust_cache, parse_json
+from storage import APP_NAME, put_object
 
 router = APIRouter()
+
+# ── Image upload (object storage) ────────────────────────────────────────────
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+EXT_BY_TYPE = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
+
+@router.post("/api/admin/upload")
+async def admin_upload_image(
+    file: UploadFile = File(...), db=Depends(get_db), _=Depends(get_current_admin)
+):
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(status_code=400, detail="Only JPG, PNG, WEBP or GIF images are allowed.")
+    data = await file.read()
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Image exceeds the 8 MB limit.")
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty file.")
+    ext = EXT_BY_TYPE.get(file.content_type or "", "bin")
+    path = f"{APP_NAME}/intel/{uuid.uuid4().hex}.{ext}"
+    try:
+        result = await put_object(path, data, file.content_type or "application/octet-stream")
+    except Exception as exc:  # storage unreachable / misconfigured
+        raise HTTPException(status_code=502, detail="Upload failed — storage unavailable.") from exc
+    stored_path = result.get("path", path)
+    await db.files.insert_one({
+        "storage_path": stored_path,
+        "original_filename": file.filename,
+        "content_type": file.content_type,
+        "size": result.get("size", len(data)),
+        "is_deleted": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"url": f"/api/files/{stored_path}"}
+
+
+# ── Audience (subscribers + contact inbox) ───────────────────────────────────
+@router.get("/api/admin/subscribers")
+async def admin_list_subscribers(db=Depends(get_db), _=Depends(get_current_admin)):
+    docs = await db.subscribers.find().sort("createdAt", -1).to_list(1000)
+    return [
+        {"email": d.get("email"), "source": d.get("source", "site"), "createdAt": d.get("createdAt")}
+        for d in docs
+    ]
+
+
+@router.get("/api/admin/contacts")
+async def admin_list_contacts(db=Depends(get_db), _=Depends(get_current_admin)):
+    docs = await db.contacts.find().sort("createdAt", -1).to_list(1000)
+    return [
+        {
+            "name": d.get("name"),
+            "email": d.get("email"),
+            "organisation": d.get("organisation", ""),
+            "message": d.get("message", ""),
+            "createdAt": d.get("createdAt"),
+        }
+        for d in docs
+    ]
 
 INTEL_TYPES = {"architecture-read", "signal-brief", "structural-alert"}
 

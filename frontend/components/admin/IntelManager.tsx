@@ -203,6 +203,26 @@ function IntelEditor({
     }
   };
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadErr, setUploadErr] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const onPickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadErr("");
+    setUploading(true);
+    try {
+      const { url } = await api.uploadImage(file);
+      set("image", { src: url, alt: form.image?.alt ?? "" });
+    } catch (err) {
+      setUploadErr(err instanceof ApiError ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -278,16 +298,64 @@ function IntelEditor({
         <textarea className={inputCls} style={{ borderColor: "var(--hairline)" }} rows={2} value={form.excerpt ?? ""} onChange={(e) => set("excerpt", e.target.value)} />
       </label>
 
-      <div className="grid grid-cols-2 gap-4">
-        <label className="flex flex-col gap-1.5">
-          <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Image URL (optional)</span>
-          <input className={inputCls} style={{ borderColor: "var(--hairline)" }} value={form.image?.src ?? ""} onChange={(e) => set("image", { src: e.target.value, alt: form.image?.alt ?? "" })} placeholder="/intelligence/your-image.jpg" />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Slug (optional)</span>
-          <input className={inputCls} style={{ borderColor: "var(--hairline)" }} value={form.slug ?? ""} onChange={(e) => set("slug", e.target.value)} placeholder="auto from title" />
-        </label>
+      {/* Cover image — upload to object storage or paste a URL */}
+      <div className="flex flex-col gap-2.5 border p-4" style={{ borderColor: "var(--hairline)" }}>
+        <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Cover image (optional)</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            data-testid="intel-image-file"
+            onChange={onPickImage}
+            className="hidden"
+          />
+          <button
+            type="button"
+            data-testid="intel-image-upload-btn"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            className="px-3 py-2 border font-sans text-[10px] uppercase tracking-[0.12em] text-text-muted hover:border-accent hover:text-accent transition-colors disabled:opacity-50"
+            style={{ borderColor: "var(--hairline)" }}
+          >
+            {uploading ? "Uploading…" : "Upload image"}
+          </button>
+          <input
+            data-testid="intel-image-url"
+            className={`${inputCls} flex-1 min-w-[180px]`}
+            style={{ borderColor: "var(--hairline)" }}
+            value={form.image?.src ?? ""}
+            onChange={(e) => set("image", { src: e.target.value, alt: form.image?.alt ?? "" })}
+            placeholder="…or paste a URL (/intelligence/x.jpg)"
+          />
+        </div>
+        {uploadErr && (
+          <span data-testid="intel-image-error" className="font-sans text-[11px] text-signal-alert">{uploadErr}</span>
+        )}
+        <input
+          data-testid="intel-image-alt"
+          className={inputCls}
+          style={{ borderColor: "var(--hairline)" }}
+          value={form.image?.alt ?? ""}
+          onChange={(e) => set("image", { src: form.image?.src ?? "", alt: e.target.value })}
+          placeholder="Alt text (describe the image for accessibility)"
+        />
+        {form.image?.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            data-testid="intel-image-preview"
+            src={form.image.src}
+            alt={form.image?.alt ?? "preview"}
+            className="mt-1 h-28 w-auto object-cover border"
+            style={{ borderColor: "var(--hairline)" }}
+          />
+        ) : null}
       </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-text-faint">Slug (optional)</span>
+        <input className={inputCls} style={{ borderColor: "var(--hairline)" }} value={form.slug ?? ""} onChange={(e) => set("slug", e.target.value)} placeholder="auto from title" />
+      </label>
 
       {/* Body · Markdown — insert-block toolbar + live preview */}
       <div className="flex flex-col gap-2.5">

@@ -70,6 +70,20 @@ export interface IntelItem {
   body?: string;
 }
 
+export interface Subscriber {
+  email: string;
+  source: string;
+  createdAt: string;
+}
+
+export interface ContactMsg {
+  name: string;
+  email: string;
+  organisation: string;
+  message: string;
+  createdAt: string;
+}
+
 export const api = {
   login: (email: string, password: string) =>
     request<{ token: string; user: AdminUser }>("/auth/login", {
@@ -104,4 +118,32 @@ export const api = {
       "/admin/intelligence/draft",
       { method: "POST", body: b }
     ),
+
+  uploadImage: async (file: File): Promise<{ url: string }> => {
+    // Multipart — let the browser set the Content-Type boundary (do not force JSON).
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", {
+      method: "POST",
+      credentials: "include",
+      body: fd,
+    });
+    let data: unknown = null;
+    try {
+      data = await res.json();
+    } catch {
+      /* ignore */
+    }
+    if (!res.ok) {
+      const detail =
+        data && typeof data === "object" && "detail" in data
+          ? String((data as { detail: unknown }).detail)
+          : `Error ${res.status}`;
+      throw new ApiError(res.status, detail);
+    }
+    return data as { url: string };
+  },
+
+  subscribers: () => request<Subscriber[]>("/admin/subscribers"),
+  contacts: () => request<ContactMsg[]>("/admin/contacts"),
 };

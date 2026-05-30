@@ -115,6 +115,7 @@ export default function IntelligenceCard({
                 sizes="(min-width: 768px) 40vw, 100vw"
                 className="w-full h-full object-cover object-center"
                 priority={featured}
+                unoptimized={image.src.startsWith("/api/")}
               />
             ) : (
               <FallbackImage />
