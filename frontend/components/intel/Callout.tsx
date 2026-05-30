@@ -19,6 +19,7 @@ export default function Callout({
   const t = TONES[tone] ?? TONES.note;
   return (
     <div
+      data-testid={`callout-${tone}`}
       className="my-10 border-l-2 pl-6 py-5 pr-5"
       style={{ borderColor: t!.c, background: "var(--surface-1)" }}
     >

@@ -44,8 +44,24 @@ IP. Follow-on: agentic CMS, market drill-down, housekeeping.
 - "Tape Calibration" preloader (first visit/session, skippable, reduced-motion bypass); custom cursor
   reticle; magnetic CTAs; live hero tape; opacity-only route transitions (`app/template.tsx`, skips /admin).
 - Tested 7/7, no regressions (drill-down modal stays `position:fixed` under the transition wrapper).
-- **Phase 2 next:** institutional Intelligence components (KPI cards, embeddable charts, callouts,
-  sticky TOC + progress, AI Key-Takeaways, then heat-map data tables). See `/app/memory/PRD_phase.md`.
+
+### 2026-02 — Phase 2 Intelligence components wired into the reader (iteration 4)
+- **Embeddable blocks** authored as fenced code in the Markdown body, parsed in
+  `MarkdownContent.tsx` (overrides react-markdown `pre`/`code`) and dispatched to React components:
+  - ```kpi``` → `KpiCards` (stat row, trend colour, optional sparkline)
+  - ```chart``` → `IntelChart` (live SVG area/line/bar from `/api/market/history`, hover crosshair,
+    "LIVE" badge; wrapper aspectRatio matched to viewBox so axis labels stay contained)
+  - ```callout``` → `Callout` (alert / insight / note)
+  - ```table``` → `DataTable` (sortable, heat-map cells, in-cell mini-bars, sticky header)
+- **Reading scaffolding** in `IntelligenceReader.tsx` (two-column): AI `KeyTakeaways`
+  (cached per content-hash via `/api/intelligence/{slug}/takeaways`), sticky `TableOfContents`
+  (scroll-spy, slug ids minted on h2/h3), top `ReadingProgress` meridian, `Methodology` disclosure.
+- Backend `enrich_showcase()` now idempotently injects all four blocks into the showcase piece.
+- All new blocks/components carry `data-testid`s. Tested: backend 32/32 (+ new `test_igniise_reader.py`
+  6/6), frontend 100% across all four blocks + scaffolding in light AND dark themes; chart labels
+  contained; plain (block-free) articles unaffected.
+- **Phase 2 remaining / next:** Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar +
+  live block preview; ensure the Claude drafter emits the table block too. (Paused here for review.)
 
 ## Known cosmetic notes (non-blocking, pre-existing)
 - Hero WebGL `shaders` library emits TSL uniform names with `__` -> decorative effect degrades to the
@@ -54,10 +70,16 @@ IP. Follow-on: agentic CMS, market drill-down, housekeeping.
   falls back cleanly).
 
 ## Backlog
+- **P0 (next):** Extend the CMS editor (`IntelManager.tsx`) — insert-block toolbar (kpi/chart/callout/
+  table) + live block preview; add the ```table``` block to the Claude drafter `BLOCKS_GUIDE`.
+- **P1:** Explicit light/dark theme toggle (currently driven by `prefers-color-scheme` only — both
+  themes render correctly but there is no user-facing switch).
+- **P1:** Dedicated Contact capture form (newsletter capture already live -> Mongo).
 - **P1:** Image upload for Intelligence (currently URL field); CMS subscriber list view; PATCH (partial)
   instrument update; richer markdown toolbar/preview in the editor.
 - **P1:** Personalised daily "Reading" per principal's instrument set (conversion engine).
-- **P2:** Buttondown key in prod; Lighthouse 90+; hero-shader TSL fix / three.js bump; prune font preloads.
+- **P2:** Buttondown key in prod; Lighthouse 90+; prune font preloads.
+- **Refactor:** remove the unused `shaders` npm dependency (replaced by `ogl`).
 
 ## Code-review hardening (2026-01)
 - Admin auth moved from localStorage token → **httpOnly Secure SameSite cookie** (Bearer still

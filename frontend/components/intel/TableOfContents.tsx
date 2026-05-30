@@ -40,13 +40,14 @@ export default function TableOfContents({ targetId = "article-body" }: { targetI
   };
 
   return (
-    <nav className="hidden lg:block sticky top-[120px] self-start">
+    <nav data-testid="table-of-contents" className="hidden lg:block sticky top-[120px] self-start">
       <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-text-faint mb-4">On this page</p>
       <ul className="flex flex-col gap-2.5 border-l" style={{ borderColor: "var(--hairline)" }}>
         {items.map((h) => (
           <li key={h.id} style={{ paddingLeft: h.level === 3 ? 24 : 14 }}>
             <button
               type="button"
+              data-testid={`toc-item-${h.id}`}
               onClick={() => go(h.id)}
               className="text-left font-sans text-[12px] leading-[1.45] transition-colors duration-200 hover:text-accent"
               style={{ color: active === h.id ? "var(--accent)" : "var(--text-muted)" }}

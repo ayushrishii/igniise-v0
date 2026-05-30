@@ -24,7 +24,7 @@ export default function ReadingProgress({ targetId = "article-body" }: { targetI
   }, [targetId]);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden="true">
+    <div data-testid="reading-progress" className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden="true">
       <div
         className="h-full origin-left"
         style={{

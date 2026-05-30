@@ -77,7 +77,7 @@ export default function IntelChart(cfg: ChartConfig) {
   const axis: React.CSSProperties = { fontSize: "9px", fontFamily: "var(--font-sans, sans-serif)" };
 
   return (
-    <figure className="my-10 border p-5 md:p-6" style={{ borderColor: "var(--hairline)", background: "var(--surface-0)" }}>
+    <figure data-testid="intel-chart" className="my-10 border p-5 md:p-6" style={{ borderColor: "var(--hairline)", background: "var(--surface-0)" }}>
       {(cfg.title || cfg.symbol) && (
         <div className="flex items-baseline justify-between mb-4">
           <figcaption className="font-display font-semibold text-[clamp(15px,1.6vw,19px)] tracking-tight text-text-primary">

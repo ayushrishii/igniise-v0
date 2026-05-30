@@ -2,10 +2,11 @@
 export default function Methodology() {
   return (
     <details
+      data-testid="methodology-details"
       className="methodology mt-16 border-t pt-6"
       style={{ borderColor: "var(--hairline)" }}
     >
-      <summary className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.18em] text-text-muted hover:text-accent transition-colors">
+      <summary data-testid="methodology-summary" className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.18em] text-text-muted hover:text-accent transition-colors">
         How igniise reads · methodology &amp; disclosure
       </summary>
       <div className="mt-5 flex flex-col gap-4 max-w-reader">

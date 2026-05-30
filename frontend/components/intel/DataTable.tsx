@@ -49,7 +49,7 @@ export default function DataTable({ columns, rows, caption }: Props) {
   };
 
   return (
-    <figure className="my-10 overflow-x-auto border" style={{ borderColor: "var(--hairline)" }}>
+    <figure data-testid="data-table" className="my-10 overflow-x-auto border" style={{ borderColor: "var(--hairline)" }}>
       <table className="w-full border-collapse">
         <thead>
           <tr>

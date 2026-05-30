@@ -14,6 +14,7 @@ export default function KpiCards({ items }: { items: Kpi[] }) {
   if (!Array.isArray(items) || items.length === 0) return null;
   return (
     <div
+      data-testid="kpi-cards"
       className="my-10 grid grid-cols-2 lg:grid-cols-3 gap-px"
       style={{ background: "var(--hairline)" }}
     >
@@ -27,6 +28,7 @@ export default function KpiCards({ items }: { items: Kpi[] }) {
         return (
           <div
             key={i}
+            data-testid={`kpi-card-${i}`}
             className="p-5 flex flex-col gap-2"
             style={{ background: "var(--surface-0)" }}
           >
