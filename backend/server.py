@@ -20,7 +20,7 @@ from config import BUTTONDOWN_API_KEY, DB_NAME, MONGO_URL
 from db import get_db
 from auth import router as auth_router, seed_admin
 from market import router as market_router
-from cms import router as cms_router, seed_instruments, seed_intelligence
+from cms import router as cms_router, seed_instruments, seed_intelligence, enrich_showcase
 
 
 @asynccontextmanager
@@ -36,6 +36,7 @@ async def lifespan(app: FastAPI):
     await seed_admin(db)
     await seed_instruments(db)
     await seed_intelligence(db)
+    await enrich_showcase(db)
     yield
     client.close()
 

@@ -1,6 +1,7 @@
 """CMS — public Intelligence read API + protected admin (tape + Intelligence + AI drafting)."""
 from __future__ import annotations
 
+import hashlib
 import re
 from datetime import datetime, timezone
 from typing import Any
@@ -245,6 +246,19 @@ TYPE_LABEL = {
 }
 
 
+BLOCKS_GUIDE = (
+    "You MAY embed up to two institutional blocks as fenced code blocks where they add analytical "
+    "rigour (omit them entirely if they would not). The body is Markdown; place each on its own lines:\n"
+    "- A KPI row (2-4 items):\n"
+    '```kpi\n{"items":[{"label":"Brent","value":"$99","delta":"+3.2%","trend":"up","note":"USD/bbl"}]}\n```\n'
+    "- A live chart (use real Yahoo symbols only: ^GSPC, ^IXIC, ^SSMI, ^STOXX50E, EURUSD=X, USDCHF=X, "
+    "GBPUSD=X, GC=F, BZ=F, ^TNX, BTC-USD; kind is line or area):\n"
+    '```chart\n{"symbol":"GC=F","range":"6mo","interval":"1d","title":"Gold","kind":"area"}\n```\n'
+    "- A callout (tone: alert | insight | note):\n"
+    '```callout\n{"tone":"alert","title":"Stress-test","body":"One decisive sentence."}\n```\n'
+)
+
+
 @router.post("/api/admin/intelligence/draft")
 async def admin_draft_intel(payload: DraftIn, _=Depends(get_current_admin)):
     if payload.type not in INTEL_TYPES:
@@ -259,12 +273,13 @@ async def admin_draft_intel(payload: DraftIn, _=Depends(get_current_admin)):
             f"Draft a new igniise Intelligence piece of type: {TYPE_LABEL[payload.type]}.\n"
             f"Editorial brief from the principal: {payload.brief}\n"
             + (f"Suggested title: {payload.title}\n" if payload.title else "")
-            + "\nReturn STRICT JSON only, no markdown fences, with exactly these keys:\n"
+            + "\nReturn STRICT JSON only, no markdown fences around the JSON, with exactly these keys:\n"
             '{"title": "a sharp editorial title, no period",\n'
             ' "excerpt": "one arresting sentence used as the card excerpt, <= 28 words",\n'
             ' "readTime": <integer minutes 3-7>,\n'
-            ' "body": "the article in Markdown. Use ## section headers and at least one > blockquote. '
-            'Architectural, sovereign, precise. 350-550 words. No title heading inside the body."}'
+            ' "body": "the article in Markdown. 350-550 words, ## section headers, at least one > '
+            'blockquote, no H1 heading inside the body."}\n\n'
+            + BLOCKS_GUIDE
         )
         raw = await chat.send_message(UserMessage(text=prompt))
         data = parse_json(raw)
@@ -281,6 +296,95 @@ async def admin_draft_intel(payload: DraftIn, _=Depends(get_current_admin)):
         raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Draft failed: {str(exc)[:160]}")
+
+
+# ── AI Key Takeaways (public, cached per-article) ────────────────────────────
+async def _generate_takeaways(title: str, body: str) -> list[str]:
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"takeaways-{hashlib.sha1(body.encode()).hexdigest()[:8]}",
+            system_message=SYSTEM_VOICE,
+        ).with_model("anthropic", "claude-sonnet-4-6")
+        prompt = (
+            "Extract the 3-4 most decision-useful takeaways from this igniise piece. Each is one crisp, "
+            "structural sentence — no hedging, no preamble. Return STRICT JSON only: "
+            '{"takeaways": ["...", "..."]}\n\n'
+            f"TITLE: {title}\n\nBODY:\n{body[:6000]}"
+        )
+        raw = await chat.send_message(UserMessage(text=prompt))
+        data = parse_json(raw)
+        items = data.get("takeaways") if data else None
+        if isinstance(items, list) and items:
+            return [str(x).strip() for x in items if str(x).strip()][:5]
+    except Exception:
+        pass
+    # fallback: lead sentences, stripped of markdown
+    plain = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
+    plain = re.sub(r"[#>*`]", "", plain)
+    sents = re.split(r"(?<=[.!?])\s+", plain)
+    return [s.strip() for s in sents if len(s.strip()) > 40][:3]
+
+
+@router.get("/api/intelligence/{slug}/takeaways")
+async def get_takeaways(slug: str, db=Depends(get_db)):
+    doc = await db.intelligence.find_one({"slug": slug, "status": "published"})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Not found")
+    body = doc.get("body", "")
+    h = hashlib.sha1(body.encode()).hexdigest()[:12]
+    if doc.get("takeaways") and doc.get("takeawaysHash") == h:
+        return {"takeaways": doc["takeaways"], "source": doc.get("takeawaysSource", "ai")}
+    items = await _generate_takeaways(doc.get("title", ""), body)
+    await db.intelligence.update_one(
+        {"_id": doc["_id"]},
+        {"$set": {"takeaways": items, "takeawaysHash": h, "takeawaysSource": "ai"}},
+    )
+    return {"takeaways": items, "source": "ai"}
+
+
+# ── Showcase enrichment (idempotent) — gives one real article the new blocks ──
+_SHOWCASE_KPI = (
+    '```kpi\n{"items":['
+    '{"label":"Brent Crude","value":"$99.0","delta":"+3.2%","trend":"up","note":"USD / bbl"},'
+    '{"label":"VIX","value":"31.2","delta":"+8.4%","trend":"up","note":"Volatility"},'
+    '{"label":"USD / CHF","value":"0.781","delta":"-0.4%","trend":"down","note":"Swiss franc"}'
+    ']}\n```'
+)
+_SHOWCASE_CHART = (
+    '```chart\n{"symbol":"BZ=F","range":"6mo","interval":"1d",'
+    '"title":"Brent Crude — six-month structure","kind":"area",'
+    '"caption":"Live · Brent front-month over six months"}\n```'
+)
+_SHOWCASE_CALLOUT = (
+    '```callout\n{"tone":"alert","title":"Stress-test scenario",'
+    '"body":"A ninety-day Strait closure is now a planning scenario, not a tail. '
+    'Your liquidity ladder should reflect it before, not after."}\n```'
+)
+
+
+async def enrich_showcase(db) -> None:
+    doc = await db.intelligence.find_one(
+        {"slug": "the-architecture-read-strait-spread-structure"}
+    )
+    if not doc:
+        return
+    body = doc.get("body", "")
+    if "```chart" in body or "```kpi" in body:
+        return
+    a1 = "## What the spread is actually telling you"
+    a3 = "## Three structural positions to examine"
+    if a1 in body:
+        body = body.replace(a1, f"{_SHOWCASE_KPI}\n\n{a1}", 1)
+    if a3 in body:
+        body = body.replace(a3, f"{_SHOWCASE_CHART}\n\n{_SHOWCASE_CALLOUT}\n\n{a3}", 1)
+    await db.intelligence.update_one(
+        {"_id": doc["_id"]},
+        {"$set": {"body": body, "updatedAt": datetime.now(timezone.utc).isoformat()},
+         "$unset": {"takeawaysHash": ""}},
+    )
 
 
 # ── Seeds ────────────────────────────────────────────────────────────────────
