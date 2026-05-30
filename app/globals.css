@@ -298,6 +298,77 @@
   }
 }
 
+/* ─── Macro reading board ───────────────────────────────── */
+@layer base {
+  /* Tile — quiet by default, lifts and warms on hover */
+  .macro-tile {
+    transition: background-color 420ms var(--ease-igniise);
+  }
+  @media (hover: hover) {
+    .macro-tile:hover {
+      background-color: color-mix(in srgb, var(--accent-secondary) 5%, var(--surface-0)) !important;
+    }
+  }
+
+  /* Left accent rail — scales up from the baseline on hover */
+  .macro-tile-rail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 460ms var(--ease-igniise);
+  }
+  @media (hover: hover) {
+    .macro-tile:hover .macro-tile-rail {
+      transform: scaleY(1);
+    }
+  }
+
+  /* Sparkline — draws in once the board enters the viewport */
+  .macro-spark {
+    opacity: 0.55;
+    transition: opacity 360ms var(--ease-igniise);
+  }
+  @media (hover: hover) {
+    .macro-tile:hover .macro-spark {
+      opacity: 1;
+    }
+  }
+  .macro-spark-line {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    transition: stroke-dashoffset 1200ms var(--ease-igniise) 120ms;
+  }
+  .macro-spark-line.is-drawn {
+    stroke-dashoffset: 0;
+  }
+
+  /* Snapshot pulse dot */
+  .macro-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent-secondary);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-secondary) 60%, transparent);
+    animation: macro-pulse 2.6s var(--ease-igniise) infinite;
+  }
+  @keyframes macro-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-secondary) 55%, transparent); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .macro-tile-rail { transform: scaleY(1); }
+    .macro-spark-line { stroke-dashoffset: 0 !important; transition: none !important; }
+    .macro-pulse { animation: none !important; }
+  }
+}
+
 /* ─── Base resets ───────────────────────────────────────── */
 *,
 *::before,

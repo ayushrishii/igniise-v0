@@ -18,14 +18,18 @@ export default function IntelligencePreview() {
     >
       <SectionContainer>
         <FadeIn>
-          <div className="flex items-end justify-between mb-10">
-            <div className="flex flex-col gap-3">
+          <div className="flex items-end justify-between mb-10 gap-8">
+            <div className="flex flex-col gap-3 max-w-[52ch]">
               <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent">
                 Intelligence
               </p>
               <h2 className="font-display font-semibold text-[clamp(22px,3vw,32px)] leading-[1.2] tracking-tight text-text-primary">
                 The Living Layer
               </h2>
+              <p className="font-serif text-[15px] leading-[1.7] text-text-muted text-left">
+                Proprietary research, not aggregation. Where a terminal’s feed
+                ends — at the number — our intellectual property begins.
+              </p>
             </div>
             <Link
               href="/intelligence"

@@ -64,6 +64,10 @@ Developer spec: `igniise-developer-draft-v2.md`
 - `FadeIn.tsx` — clip-path wipe reveal (not opacity fade), ScrollTrigger-driven; optional `rise` prop adds translateY-on-enter
 - `GoldRule.tsx`, `SectionContainer.tsx`, `Logo.tsx` — shared primitives
 
+### Market data
+- `components/MacroReadings.tsx` — "The Macro Read" board on the home page (between ThesisBlock and IntelligencePreview). Six reading tiles (Fed Funds, 2s/10s curve, Brent, gold, DXY, IG OAS), each with a count-up value, a tone-aware delta, an animated sparkline, and a one-line editorial "read." Activates on scroll via IntersectionObserver. FactSet-comparable positioning in the section intro + methodology footnote.
+- `lib/marketData.ts` — source of truth for the board: typed `MarketReading` / `MarketBoard`, a curated snapshot (real series, as-of 30 May 2026), and `formatReadingValue()`. Shaped so a live feed (FRED / Alpha Vantage / exchange APIs) can replace the static `macroBoard` without touching the component.
+
 ### Backend
 - `app/api/subscribe/route.ts` — POST handler, honeypot field, Buttondown integration
 - `lib/subscribe.ts` — `subscribeToButtondown()` calls Buttondown v1 API with `BUTTONDOWN_API_KEY`
@@ -241,6 +245,13 @@ igniise-PRD-v1.md      — Full product requirements document
 ---
 
 ## Session Log
+
+### 2026-05-30
+- Added the **Macro Read** board to the home page (`MacroReadings.tsx` + `lib/marketData.ts`), sequenced Hero → Thesis → Macro Read → Intelligence → Subscribe so the philosophy is immediately followed by proof that igniise reads the board.
+- Board readings are real series grounded via web search and dated honestly (as-of 30 May 2026, curated snapshot). The Brent/Hormuz collapse deliberately threads into the existing `strait-spread-structure` piece.
+- Microinteractions: rAF count-up (ease-out cubic, tabular-nums so digits don't jitter), per-tile sparkline that draws on scroll-in (`stroke-dashoffset`), hover accent rail + tile warm-tint, snapshot pulse dot. All collapse cleanly under `prefers-reduced-motion`. New CSS lives in the macro-board `@layer base` block in `globals.css`.
+- Deepened the positioning language to a FactSet-comparable IP frame: home `metadata.description`, the board intro/footnote ("a terminal hands you the data; igniise hands you the position"), and an IntelligencePreview sub-line ("proprietary research, not aggregation — where a terminal's feed ends, our IP begins").
+- `lib/marketData.ts` is structured so the Data Integration phase can swap the static `macroBoard` for a live feed without touching the component. Lint + production build green; `/` still prerenders static.
 
 ### 2026-05-23
 - Audited full project state against PRD and UX Polish plan
