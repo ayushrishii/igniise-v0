@@ -430,4 +430,72 @@ html {
   .tick-up, .tick-down { animation: none; }
 }
 
+/* ─── Preloader · Tape Calibration ──────────────────────────────────────── */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #070b14;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.8s var(--ease-igniise), opacity 0.6s ease;
+}
+.preloader-leaving {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+}
+.preloader-meridian {
+  height: 1px;
+  width: 0;
+  background: linear-gradient(90deg, transparent, #6f8fe6, transparent);
+  animation: pl-meridian 1.3s var(--ease-igniise) 0.1s forwards;
+}
+@keyframes pl-meridian { to { width: 300px; } }
+.preloader-word {
+  opacity: 0;
+  filter: blur(10px);
+  letter-spacing: 0.5em;
+  animation: pl-word 1s var(--ease-igniise) 0.35s forwards;
+}
+@keyframes pl-word { to { opacity: 1; filter: blur(0); letter-spacing: 0.18em; } }
+.preloader-fade { opacity: 0; animation: pl-fade 0.7s ease 0.45s forwards; }
+@keyframes pl-fade { to { opacity: 1; } }
+
+/* ─── Custom cursor reticle ─────────────────────────────────────────────── */
+html.ig-cursor, html.ig-cursor * { cursor: none; }
+html.ig-cursor input,
+html.ig-cursor textarea,
+html.ig-cursor select,
+html.ig-cursor [contenteditable="true"] { cursor: text; }
+.ig-cursor-dot {
+  position: fixed; top: 0; left: 0;
+  width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; background: #fff;
+  pointer-events: none; z-index: 10000;
+  mix-blend-mode: difference;
+}
+.ig-cursor-ring {
+  position: fixed; top: 0; left: 0;
+  width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border: 1px solid rgba(255,255,255,0.55); border-radius: 50%;
+  pointer-events: none; z-index: 10000;
+  mix-blend-mode: difference;
+  transition: width .25s var(--ease-igniise), height .25s var(--ease-igniise),
+    margin .25s var(--ease-igniise), border-color .25s, opacity .25s;
+}
+html.cursor-active .ig-cursor-ring { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-color: rgba(255,255,255,0.9); }
+html.cursor-down .ig-cursor-ring { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+
+/* ─── Magnetic + hero tape ──────────────────────────────────────────────── */
+.magnetic { display: inline-flex; will-change: transform; }
+.hero-tape-dot { animation: live-pulse 1.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-meridian, .preloader-word, .preloader-fade {
+    animation: none; opacity: 1; filter: none; width: 300px; letter-spacing: 0.18em;
+  }
+}
+
 

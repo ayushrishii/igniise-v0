@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only regression + new-UX validation for igniise Phase-1 UX elevation (Preloader, ShaderField, CustomCursor, Magnetic CTAs, HeroTape, route transitions). All 7 listed test items PASS. No regressions found. Preloader auto-dismisses ~2.3s on first session load, does NOT reappear on subsequent navigations (sessionStorage flag confirmed = '1'). Drill-down modal still renders position:fixed correctly under app/template.tsx opacity wrapper; range toggles 1D/1M/6M/1Y all click; close fully removes modal. Intelligence list (3 articles) + article markdown body render. Subscribe form posts to /api/subscribe (status 200) and shows success. Admin /admin shows clean chrome (no preloader, no marketing nav links in header) and login as ayush@igniise.com/Sovereign-Engineered-2026 lands on console with The Tape (11 instruments) + Intelligence tabs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Drill-down modal (Gold/GC=F)", "issues": ["Modal bounding box reports y=-170 with height=1043 in a 1080px viewport (top ~170px above viewport, bottom ~207px below). Visually the screenshot confirms full coverage with backdrop, so this is cosmetic — but if a user scrolls inside the modal it relies on internal scroll. Worth confirming the inner content max-height clamps to viewport on shorter screens."]},
+      {"screen": "Console (browser)", "issues": ["Pre-existing CSP warning: cloudflareinsights beacon blocked by 'script-src self unsafe-inline'. Not introduced by this iteration; can be ignored or whitelisted in CSP if analytics are desired.", "WebGL driver warning 'GPU stall due to ReadPixels' from ShaderField on first frames. Decorative only, no functional impact."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Optional / Low) Consider adding the Cloudflare beacon host to CSP script-src if you want analytics, or remove the script tag if it's unused.",
+    "(Optional / Low) Verify drill-down modal inner content has a max-height clamp on viewports < 900px so chart/details remain reachable without page scroll."
+  ],
+  "critical_code_review_comments": [
+    "Preloader.tsx correctly uses sessionStorage('igniise_calibrated') with try/catch fallbacks and respects prefers-reduced-motion — good.",
+    "Multiple skip listeners (pointerdown/keydown/wheel) registered with passive:true on wheel — good, won't block Lenis smooth scroll.",
+    "PageShell correctly skips Preloader + CustomCursor for /admin (clean chrome verified).",
+    "Drill-down modal still position:fixed under app/template.tsx opacity-only transition wrapper — no transform/filter introduced on ancestor that would break fixed positioning. Verified."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (per request)", "frontend": "100% (7/7 listed items)"},
+  "test_credentials": "Admin: ayush@igniise.com / Sovereign-Engineered-2026 (verified working)",
+  "seed_data_creation": "Subscribe form submitted TEST_qa_igniise@example.com (single record).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Frontend Phase-1 UX elevation verified end-to-end. Next iterations: if any new transition/animation is added, re-check that drill-down modal still position:fixed covers viewport (look for any new ancestor with transform/filter/perspective which would break fixed). Preloader uses sessionStorage; test in incognito or after sessionStorage.clear() to see it again. CSP currently blocks cloudflareinsights beacon (pre-existing).",
+  "rca of the issue": "N/A — no bugs reproduced."
+}

@@ -3,6 +3,8 @@ import { useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import HorizonDivider from "./HorizonDivider";
+import Magnetic from "./Magnetic";
+import HeroTape from "./HeroTape";
 const HeroShader = dynamic(() => import("./HeroShader"), { ssr: false });
 
 const LINE2 = "The kind that lasts is engineered.";
@@ -208,18 +210,29 @@ export default function Hero() {
           className="flex items-center gap-6 flex-wrap"
           style={{ opacity: 0 }}
         >
-          <Link
-            href="/intelligence"
-            className="btn-sweep inline-flex items-center px-6 py-3 font-sans text-[11px] uppercase tracking-[0.18em] bg-accent text-surface-0"
-          >
-            <span>Read the Intelligence</span>
-          </Link>
-          <Link
-            href="/thesis"
-            className="link-sweep relative inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
-          >
-            The Thesis <span aria-hidden="true">→</span>
-          </Link>
+          <Magnetic strength={0.45}>
+            <Link
+              href="/intelligence"
+              data-cursor
+              className="btn-sweep inline-flex items-center px-6 py-3 font-sans text-[11px] uppercase tracking-[0.18em] bg-accent text-surface-0"
+            >
+              <span>Read the Intelligence</span>
+            </Link>
+          </Magnetic>
+          <Magnetic strength={0.3}>
+            <Link
+              href="/thesis"
+              data-cursor
+              className="link-sweep relative inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
+            >
+              The Thesis <span aria-hidden="true">→</span>
+            </Link>
+          </Magnetic>
+        </div>
+
+        {/* Live sovereign tape */}
+        <div className="mt-2 preloader-fade">
+          <HeroTape />
         </div>
       </div>
 

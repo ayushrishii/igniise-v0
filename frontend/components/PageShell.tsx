@@ -3,6 +3,8 @@ import { usePathname } from "next/navigation";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import FooterLogo from "./FooterLogo";
+import Preloader from "./Preloader";
+import CustomCursor from "./CustomCursor";
 
 // FOOTER_LOGO_H must stay in sync with lg:h-[300px] in FooterLogo.tsx
 const FOOTER_LOGO_H = 300;
@@ -24,6 +26,8 @@ export default function PageShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <Preloader />
+      <CustomCursor />
       {/* z-index: 1 stacking context covers the fixed FooterLogo (z-index: 0) */}
       <div style={{ position: "relative", zIndex: 1, background: "var(--surface-0)" }}>
         <Nav />
