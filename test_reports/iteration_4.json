@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration 4 — Reader integration validated end-to-end. Backend: 32/33 pass (1 pre-existing AI-draft skip when LLM unreachable). Added /app/backend/tests/test_igniise_reader.py (6/6 PASS) covering: showcase article body contains kpi/chart/callout/table fences; /api/intelligence/{slug}/takeaways returns 3-5 strings with source=ai/fallback/cache; /api/market/history?symbol=BZ=F&range=6mo&interval=1d returns >10 points; plain articles still load. Frontend: showcase article /intelligence/the-architecture-read-strait-spread-structure renders all four embedded blocks (KPI row $99.0 / 31.2 / 0.781, 'Brent Crude — six-month structure' SVG chart with LIVE badge and 12 SVG paths, STRESS-TEST SCENARIO callout, 5x3 HTML table with heat-map cells + in-cell mini-bars). Reading scaffolding verified: key-takeaways (4 AI items, data-testid='key-takeaways'), sticky TOC in <aside> (buttons scroll on click, page moved 0→414px), 2px reading-progress bar fixed at top:0, methodology <details> expands on summary click (open: false → true). Chart axis labels 118.35 / 58.92 are CONTAINED inside SVG box (no overlap with blockquote/callout). Plain articles (fed-pivot, family-governance) render normally with takeaways + methodology, no chart leak. Homepage /, /intelligence index (3 articles), and admin gating regression all green. Dark theme (prefers-color-scheme: dark) renders all four blocks legibly with bodyBg rgb(4,8,15) + bodyColor rgb(252,255,252). No JS pageerrors. Only console noise: font preload warnings (cosmetic, pre-existing).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Article reader — KPI cards", "issues": ["KpiCards visually render correctly but individual cards lack a data-testid (e.g., 'kpi-card' or 'kpi-card-{symbol}'). Only 'key-takeaways' is exposed as data-testid in the reader. Adding data-testid to KpiCards / IntelChart / Callout / DataTable / TableOfContents / ReadingProgress / methodology-details would make future regression testing more robust."]},
+      {"screen": "Article reader — TOC", "issues": ["TOC items render as <button> (not <a href='#slug'>) and rely on JS scroll. Functional (scroll-spy active, click moves viewport) but not deep-linkable via URL anchor. Acceptable design choice but worth noting."]},
+      {"screen": "Theme toggle", "issues": ["Review request states 'there is a theme toggle in the UI' — no toggle element matches any button/aria/data-testid for theme|dark|light|mode|sun|moon on /intelligence/... pages. Dark theme DOES activate via prefers-color-scheme media query and renders correctly, so the feature itself works; only the explicit toggle control could not be located. If a toggle exists elsewhere (e.g., admin), this is informational."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_igniise_reader.py",
+    "/app/backend/tests/test_igniise_cms.py",
+    "/app/backend/tests/test_igniise_backend.py",
+    "/app/test_reports/pytest/iteration_4_full.xml",
+    "/app/test_reports/pytest/iteration_4_reader.xml"
+  ],
+  "action_items": [
+    "(Low) Add data-testid attributes to KpiCards, IntelChart, Callout, DataTable, TableOfContents items, ReadingProgress, and methodology-details for testability — only key-takeaways currently has one.",
+    "(Info) Confirm whether a user-facing theme toggle exists. Dark mode auto-applies via prefers-color-scheme but no explicit toggle was found on the article reader.",
+    "(Info / pre-existing) AI-draft test (TestAIDraft) skips when LLM is unreachable. Not introduced by this iteration."
+  ],
+  "critical_code_review_comments": [
+    "MarkdownContent.tsx correctly overrides react-markdown pre/code: JSON-parsed fenced kpi/chart/callout/table blocks dispatch to intel components, h2/h3 get slug ids for TOC anchoring — verified via working scroll-spy.",
+    "IntelChart wrapper uses aspectRatio matching viewBox (W=720,H=232) so the 118.35 top and 58.92 bottom axis labels stay strictly inside the SVG box (verified: inside=true for both) — no overlap with the blockquote above or the STRESS-TEST callout below.",
+    "enrich_showcase() is idempotent: re-running the backend tests across multiple iterations did not duplicate fenced blocks in the showcase body.",
+    "Public /api/intelligence/{slug} response is clean (no MongoDB _id leak) — confirmed in tests."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_igniise_reader.py (NEW)"
+  ],
+  "success_rate": {"backend": "100% (32/32, 1 pre-existing LLM-dependent skip)", "frontend": "100% on all 9 listed review items"},
+  "test_credentials": "Admin: ayush@igniise.com / Sovereign-Engineered-2026 (read from /app/memory/test_credentials.md, verified working in prior iteration; not re-exercised here as admin regression scope is only login/cookie).",
+  "seed_data_creation": "None. test_igniise_reader.py is read-only against public endpoints.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All four embeddable blocks (kpi/chart/callout/table) and reader scaffolding (key-takeaways, TOC, reading-progress, methodology) are wired and working in both light and dark themes. Only 'key-takeaways' has a data-testid; if future iterations add testids to KpiCards/IntelChart/Callout/DataTable, switch selectors in /app/backend/tests/test_igniise_reader.py-style frontend tests to those instead of text/SVG-path heuristics. /api/intelligence/{slug}/takeaways may take 5-15s on a cold cache (Claude call); the test uses timeout=60s. /api/market/history for BZ=F 6mo/1d is the chart feed — keep this endpoint stable to avoid breaking the LIVE chart. Production frontend has no hot reload: any frontend change needs `cd /app/frontend && yarn build && sudo supervisorctl restart frontend`.",
+  "rca of the issue": "N/A — no bugs reproduced."
+}

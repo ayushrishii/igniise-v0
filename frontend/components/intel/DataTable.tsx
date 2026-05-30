@@ -70,7 +70,7 @@ export default function DataTable({ columns, rows, caption }: Props) {
           {sorted.map((row, ri) => (
             <tr key={ri} className="border-t" style={{ borderColor: "var(--hairline)" }}>
               {columns.map((c) => {
-                const v = row[c.key];
+                const v = row[c.key] ?? "";
                 const num = Number(v);
                 const rg = ranges[c.key];
                 let bg = "transparent";

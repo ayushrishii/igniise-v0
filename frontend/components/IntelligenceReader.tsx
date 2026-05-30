@@ -2,6 +2,10 @@ import Link from "next/link";
 import GoldRule from "./GoldRule";
 import SubscribeSection from "./SubscribeSection";
 import MarkdownContent from "./MarkdownContent";
+import ReadingProgress from "./intel/ReadingProgress";
+import TableOfContents from "./intel/TableOfContents";
+import KeyTakeaways from "./intel/KeyTakeaways";
+import Methodology from "./intel/Methodology";
 import { formatDate, getTypeLabel } from "@/lib/content";
 import type { IntelligenceMeta } from "@/lib/types";
 
@@ -16,6 +20,7 @@ export default function IntelligenceReader({
 }: IntelligenceReaderProps) {
   return (
     <div className="pt-[72px]">
+      <ReadingProgress targetId="article-body" />
       {/* Reader header */}
       <div
         className="border-b py-16"
@@ -64,14 +69,27 @@ export default function IntelligenceReader({
 
       {/* Article body */}
       <div className="py-16" style={{ paddingLeft: "clamp(48px, 8vw, 120px)", paddingRight: "clamp(48px, 8vw, 120px)" }}>
-        <div className="prose-content"><MarkdownContent body={body} /></div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-x-16 gap-y-10">
+          <div className="min-w-0">
+            <KeyTakeaways slug={meta.slug} />
+            <div id="article-body" className="prose-content">
+              <MarkdownContent body={body} />
+            </div>
 
-        {/* Closing rule */}
-        <div className="mt-16 pt-8 border-t flex flex-col gap-4" style={{ borderColor: "var(--hairline)" }}>
-          <GoldRule width={32} />
-          <p className="font-display font-semibold text-[13px] tracking-tight text-text-muted">
-            igniise. Not imagined. Engineered.
-          </p>
+            <Methodology />
+
+            {/* Closing rule */}
+            <div className="mt-16 pt-8 border-t flex flex-col gap-4" style={{ borderColor: "var(--hairline)" }}>
+              <GoldRule width={32} />
+              <p className="font-display font-semibold text-[13px] tracking-tight text-text-muted">
+                igniise. Not imagined. Engineered.
+              </p>
+            </div>
+          </div>
+
+          <aside className="hidden lg:block">
+            <TableOfContents targetId="article-body" />
+          </aside>
         </div>
       </div>
 

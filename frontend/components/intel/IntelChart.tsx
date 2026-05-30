@@ -17,7 +17,7 @@ interface ChartConfig {
 }
 
 const W = 720,
-  H = 300,
+  H = 232,
   PAD_L = 8,
   PAD_R = 8,
   PAD_T = 16,
@@ -88,7 +88,7 @@ export default function IntelChart(cfg: ChartConfig) {
           )}
         </div>
       )}
-      <div className="h-[260px] flex items-center justify-center">
+      <div className="relative w-full flex items-center justify-center" style={{ aspectRatio: `${W} / ${H}` }}>
         {loading ? (
           <span className="font-sans text-[12px] text-text-faint">Loading…</span>
         ) : !geom ? (
@@ -96,8 +96,10 @@ export default function IntelChart(cfg: ChartConfig) {
         ) : (
           <svg
             width="100%"
+            height="100%"
             viewBox={`0 0 ${W} ${H}`}
-            className="overflow-visible touch-none"
+            preserveAspectRatio="none"
+            className="block touch-none"
             onPointerMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               const x = ((e.clientX - r.left) / r.width) * W;

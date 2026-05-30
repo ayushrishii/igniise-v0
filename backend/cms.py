@@ -363,6 +363,20 @@ _SHOWCASE_CALLOUT = (
     '"body":"A ninety-day Strait closure is now a planning scenario, not a tail. '
     'Your liquidity ladder should reflect it before, not after."}\n```'
 )
+_SHOWCASE_TABLE = (
+    '```table\n{"caption":"Cross-asset stress map — six-month move against route sensitivity",'
+    '"columns":['
+    '{"key":"asset","label":"Asset","align":"left","format":"text"},'
+    '{"key":"move","label":"6M move","align":"right","format":"pct","heat":true},'
+    '{"key":"sens","label":"Route sensitivity","align":"right","format":"number","bar":true}'
+    '],"rows":['
+    '{"asset":"Brent Crude","move":18.4,"sens":9.2},'
+    '{"asset":"Gold","move":11.1,"sens":3.1},'
+    '{"asset":"S&P 500","move":4.7,"sens":7.1},'
+    '{"asset":"EUR / USD","move":-2.3,"sens":5.4},'
+    '{"asset":"USD / CHF","move":-0.4,"sens":6.8}'
+    ']}\n```'
+)
 
 
 async def enrich_showcase(db) -> None:
@@ -372,14 +386,20 @@ async def enrich_showcase(db) -> None:
     if not doc:
         return
     body = doc.get("body", "")
-    if "```chart" in body or "```kpi" in body:
-        return
     a1 = "## What the spread is actually telling you"
     a3 = "## Three structural positions to examine"
-    if a1 in body:
+    changed = False
+    if "```kpi" not in body and a1 in body:
         body = body.replace(a1, f"{_SHOWCASE_KPI}\n\n{a1}", 1)
-    if a3 in body:
+        changed = True
+    if "```chart" not in body and a3 in body:
         body = body.replace(a3, f"{_SHOWCASE_CHART}\n\n{_SHOWCASE_CALLOUT}\n\n{a3}", 1)
+        changed = True
+    if "```table" not in body and a3 in body:
+        body = body.replace(a3, f"{_SHOWCASE_TABLE}\n\n{a3}", 1)
+        changed = True
+    if not changed:
+        return
     await db.intelligence.update_one(
         {"_id": doc["_id"]},
         {"$set": {"body": body, "updatedAt": datetime.now(timezone.utc).isoformat()},
