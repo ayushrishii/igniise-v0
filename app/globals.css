@@ -357,16 +357,23 @@
   }
 
   /* Glass: layered optical-cue stack approximating a frosted refractive disc.
-     Sibling of .cursor-ring, sits inside the same cursor-click positioning
-     context. Rendered BEFORE the ring in DOM so the ring frames it. */
+     MUST be a top-level sibling of .cursor-root (not a descendant). Any
+     transformed ancestor creates a backdrop root that isolates
+     backdrop-filter from the actual page content. Margin-based centering
+     (not transform) so GSAP can own the transform without conflict. */
   .cursor-glass {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 24px;
     height: 24px;
+    margin: -12px 0 0 -12px;
     border-radius: 50%;
-    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0;
+    transition: opacity 200ms linear;
+    will-change: transform, opacity;
     backdrop-filter: blur(10px) saturate(1.4);
     -webkit-backdrop-filter: blur(10px) saturate(1.4);
     background:
@@ -381,8 +388,14 @@
       inset 0 1.5px 0 rgba(255, 255, 255, 0.40),
       inset 0 -1px 0 rgba(0, 0, 0, 0.10),
       0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: background-color 280ms var(--ease-igniise),
-                box-shadow 280ms var(--ease-igniise);
+  }
+
+  .cursor-glass[data-ready="true"] {
+    opacity: 1;
+  }
+
+  .cursor-glass[data-offscreen="true"] {
+    opacity: 0;
   }
 
   .cursor-root[data-hovered="true"] .cursor-hover-scale {
@@ -393,7 +406,7 @@
     border-color: color-mix(in srgb, var(--text-primary) 90%, transparent);
   }
 
-  .cursor-root[data-hovered="true"] .cursor-glass {
+  .cursor-glass[data-hovered="true"] {
     background:
       radial-gradient(
         circle at 35% 30%,
@@ -407,7 +420,8 @@
   /* Touch / no-hover devices keep the OS cursor; the React component
      also no-ops on these, but this guards against any flicker. */
   @media (hover: none) {
-    .cursor-root { display: none; }
+    .cursor-root,
+    .cursor-glass { display: none; }
   }
 
   /* Reduced-transparency: drop backdrop-filter, render disc as a flat tint. */
