@@ -199,7 +199,7 @@ export default function Hero() {
           className="font-sans text-[12px] tracking-[0.15em] uppercase text-text-muted"
           style={{ opacity: 0 }}
         >
-          Sovereign Wealth Editorial &amp; Intellectual Property
+          A Private Intelligence House · Sovereign-Scale Capital
         </p>
 
         {/* CTAs */}

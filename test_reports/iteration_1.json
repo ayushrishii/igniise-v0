@@ -1,0 +1,56 @@
+{
+  "summary": "First iteration testing of igniise (Next.js prod + FastAPI). All 10 backend pytest tests passed (health, market shape, market force-bypass, market live flag, AI read, AI read refresh, subscribe valid/invalid/honeypot/missing). Frontend home renders all 11 market readings with sparklines, AI 'Reading' card SSR'd with Claude headline 'Dollar Softens as Gold and Bonds Advance Together' (model attribution shown), Reference Layer 4 pillars (Cross-asset, Continuous, Structure-first, Single standard) render, 3 Intelligence preview cards present, nav routes /intelligence, /thesis, /subscribe and the article all return 200, and SubscribeForm POSTs to /api/subscribe (200 {ok:true}) and shows 'Welcome to the architecture.' success state. Honeypot verified at DB level (bot@example.com not stored).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Home (decorative hero shader)",
+        "issues": [
+          "THREE.WebGLProgram shader compile errors: TSL-generated uniform identifiers contain double underscores (e.g. 'detail__r_1_', 'colorA__r_1_') which GLSL ES reserves as future keywords -> vertex+fragment shaders fail to compile in WebGL2 backend (WebGPU not available). Visual fallback still renders the page, but the intended R3F/TSL hero gradient effect is broken in browsers without WebGPU. Likely needs a TSL node-uniform naming workaround or three.js bump."
+        ]
+      },
+      {
+        "screen": "Site-wide CSP",
+        "issues": [
+          "Content-Security-Policy 'script-src' missing 'cloudflareinsights.com' (or analytics removed) — Cloudflare beacon blocked on every page load. Cosmetic console error only."
+        ]
+      },
+      {
+        "screen": "Home preloads",
+        "issues": [
+          "A couple of /_next/static/media/*.woff2 fonts return 404 (preload warnings). Fonts that DO load look correct, but the dead preloads spam the console."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_igniise_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: fix TSL identifier names in the home hero shader (R3F + three.js TSL) — current identifiers use '__' which is reserved by GLSL. Either patch three.js TSL output, or replace the offending Fn() uniforms with single-underscore names. Page still renders; decorative effect is degraded.",
+    "Optional: extend Next.js CSP 'script-src' to allow 'https://static.cloudflareinsights.com' or remove the beacon to silence console errors.",
+    "Optional: remove dead font preloads in app/layout (a couple of /_next/static/media/*.woff2 paths 404)."
+  ],
+  "critical_code_review_comments": [
+    "backend/server.py is a single ~355 line file; acceptable for this scope but worth splitting market.py / read.py / subscribe.py if it grows.",
+    "Mongo _id is correctly stripped from /api/market/read responses (verified).",
+    "Honeypot subscribe path returns {ok:true} without writing — verified in Mongo (subscribers count unchanged after honeypot post).",
+    "Subscribe endpoint returns HTTP 200 for invalid email with {ok:false} — consistent with the documented contract, but consider 422 for stricter REST semantics.",
+    "Per-symbol fallback is deterministic and flagged stale:true; live flag computed as >50% non-stale — sound.",
+    "Frontend uses relative /api/* through the ingress + server components fetch http://localhost:8001 internally — both verified working."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "N/A — no auth in app. EMERGENT_LLM_KEY pre-configured.",
+  "seed_data_creation": "Test created subscribers with 'TEST_' email prefix and one market_reads doc for today's date (cached daily). Safe to leave.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test file at /app/backend/tests/test_igniise_backend.py with 10 pytest cases. Run: pytest /app/backend/tests/test_igniise_backend.py -v. Frontend is in PRODUCTION mode — any frontend change requires 'cd /app/frontend && yarn build && sudo supervisorctl restart frontend'. Lenis smooth-scroll is active; use page.mouse.wheel() (not scrollIntoView) when testing scroll-triggered UI. The duplicated ticker readings on the home tape are intentional (marquee). AI read is cached daily in Mongo collection 'market_reads'; use ?refresh=1 to bypass.",
+  "rca of the issue": "No blocking issues. Decorative WebGL hero shader breaks because three.js TSL emits uniform identifiers containing '__' which GLSL ES reserves — pure cosmetic; page renders fully without it."
+}

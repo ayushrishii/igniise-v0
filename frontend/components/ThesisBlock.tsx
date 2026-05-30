@@ -26,7 +26,8 @@ export default function ThesisBlock() {
               <p className="font-sans text-[clamp(16px,1.3vw,18px)] leading-[1.8] text-text-secondary text-left">
                 Sovereign capital requires sovereign thinking. The families that
                 preserve wealth across generations do not manage it — they
-                engineer the conditions under which it compounds.
+                engineer the conditions under which it compounds, and they read
+                the tape for structure long before they read it for price.
               </p>
               <Link
                 href="/thesis"
