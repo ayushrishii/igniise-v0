@@ -67,8 +67,7 @@ export default function Hero() {
       try {
         alreadyShown = !!sessionStorage.getItem("igniise_preloader_shown");
       } catch {
-        // sessionStorage unavailable — treat as repeat visit (fire immediately)
-        alreadyShown = true;
+        // sessionStorage unavailable — wait for preloader event; 3s fallback unblocks if needed
       }
 
       if (alreadyShown) {
