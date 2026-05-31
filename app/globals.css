@@ -159,7 +159,7 @@
 @layer base {
   /* Card bg tints on expand — gives the panel a clear visual identity */
   .intelligence-card {
-    transition: background-color 520ms var(--ease-igniise);
+    transition: background-color 720ms var(--ease-igniise);
   }
   .intelligence-card[data-open="true"],
   .intelligence-card:focus-within {
@@ -184,8 +184,8 @@
     width: 120px;
     height: 120px;
     border-radius: 6px;
-    transition: width 520ms var(--ease-igniise),
-                height 520ms var(--ease-igniise);
+    transition: width 720ms var(--ease-igniise),
+                height 720ms var(--ease-igniise);
     z-index: 1;
   }
   .intelligence-card[data-featured="true"] .intelligence-card-image {
@@ -206,7 +206,7 @@
   /* Panel — grid-rows trick */
   .intelligence-card-panel {
     grid-template-rows: 0fr;
-    transition: grid-template-rows 520ms var(--ease-igniise);
+    transition: grid-template-rows 720ms var(--ease-igniise);
   }
   .intelligence-card[data-open="true"] .intelligence-card-panel,
   .intelligence-card:focus-within .intelligence-card-panel {
@@ -225,7 +225,7 @@
   /* Excerpt clip-path wipe */
   .intelligence-card-excerpt {
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 520ms var(--ease-igniise) 60ms;
+    transition: clip-path 720ms var(--ease-igniise) 100ms;
   }
   .intelligence-card[data-open="true"] .intelligence-card-excerpt,
   .intelligence-card:focus-within .intelligence-card-excerpt {
@@ -235,7 +235,7 @@
   /* Read link fades in with delay */
   .intelligence-card-read {
     opacity: 0;
-    transition: opacity 200ms linear 320ms;
+    transition: opacity 240ms linear 480ms;
   }
   .intelligence-card[data-open="true"] .intelligence-card-read,
   .intelligence-card:focus-within .intelligence-card-read {
