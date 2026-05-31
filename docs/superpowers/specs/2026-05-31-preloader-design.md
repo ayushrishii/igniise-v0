@@ -77,7 +77,7 @@ All timings are wall-clock durations. Total preloader visible time before lift: 
 | Step | Start | Duration | Ease | Notes |
 |---|---|---|---|---|
 | Stroke draw | `0` | `0.8s` | `power2.inOut` | Stagger `0.06s` across 5 paths |
-| Fill flood | `0.6s` (overlap) | `0.7s` | `power2.inOut` | Starts 0.2s before draw completes; ends t=1.3s |
+| Fill flood | `0.6s` (overlap) | `0.7s` | `expo.out` | Starts 0.2s before draw completes; ends t=1.3s. Fast rush from the bottom that decelerates at the top — liquid rising feel. |
 | Hold | `1.3s` | `0.6s` | — | Full logo visible, static; ends t=1.9s ≈ 2s |
 | Curtain lift | `1.9s` | `0.9s` | `power3.inOut` | `translateY(-100%)` on panel wrapper |
 
