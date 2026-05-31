@@ -19,52 +19,80 @@ export default function Hero() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cleanup: (() => void) | undefined;
 
     (async () => {
       const { gsap } = await import("gsap");
-
       const chars = line2Ref.current.filter(Boolean);
 
       if (prefersReduced) {
-        gsap.set([line1Ref.current, ruleRef.current, descRef.current, ctasRef.current], { opacity: 1, y: 0 });
+        gsap.set(
+          [line1Ref.current, ruleRef.current, descRef.current, ctasRef.current],
+          { opacity: 1, y: 0 }
+        );
         gsap.set(chars, { y: "0%" });
         gsap.set(ruleRef.current, { width: 48 });
         return;
       }
 
-      const tl = gsap.timeline({ delay: 0.1 });
+      const runTimeline = (delay: number) => {
+        const tl = gsap.timeline({ delay });
 
-      // Line 1 — slides up from overflow-hidden container
-      tl.fromTo(
-        line1Ref.current,
-        { y: "110%", opacity: 1 },
-        { y: "0%", duration: 0.85, ease: "power3.out" }
-      );
+        tl.fromTo(
+          line1Ref.current,
+          { y: "110%", opacity: 1 },
+          { y: "0%", duration: 0.85, ease: "power3.out" }
+        );
+        tl.fromTo(
+          chars,
+          { y: "-110%" },
+          { y: "0%", duration: 0.65, ease: "power3.out", stagger: 0.03 },
+          "+=0.25"
+        );
+        tl.fromTo(
+          ruleRef.current,
+          { width: 0, opacity: 1 },
+          { width: 48, duration: 0.9, ease: "power3.out" },
+          "-=0.4"
+        );
+        tl.fromTo(
+          [descRef.current, ctasRef.current],
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 },
+          "-=0.4"
+        );
+      };
 
-      // Line 2 — clip slide-down per character
-      tl.fromTo(
-        chars,
-        { y: "-110%" },
-        { y: "0%", duration: 0.65, ease: "power3.out", stagger: 0.03 },
-        "+=0.25"
-      );
+      let alreadyShown = false;
+      try {
+        alreadyShown = !!sessionStorage.getItem("igniise_preloader_shown");
+      } catch {
+        // sessionStorage unavailable — treat as repeat visit (fire immediately)
+        alreadyShown = true;
+      }
 
-      // Rule grows from 0 to 48px
-      tl.fromTo(
-        ruleRef.current,
-        { width: 0, opacity: 1 },
-        { width: 48, duration: 0.9, ease: "power3.out" },
-        "-=0.4"
-      );
+      if (alreadyShown) {
+        // Repeat visit — fire immediately with original delay
+        runTimeline(0.1);
+      } else {
+        // First visit — wait for preloader lift signal
+        const onLifting = () => runTimeline(0);
+        document.addEventListener("preloader:lifting", onLifting, { once: true });
 
-      // Descriptor + CTAs fade in
-      tl.fromTo(
-        [descRef.current, ctasRef.current],
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 },
-        "-=0.4"
-      );
+        // Safety valve: unblock hero if preloader event never arrives
+        const fallback = setTimeout(() => {
+          document.removeEventListener("preloader:lifting", onLifting);
+          runTimeline(0);
+        }, 3000);
+
+        cleanup = () => {
+          document.removeEventListener("preloader:lifting", onLifting);
+          clearTimeout(fallback);
+        };
+      }
     })();
+
+    return () => cleanup?.();
   }, []);
 
   useEffect(() => {
