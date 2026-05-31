@@ -39,7 +39,7 @@ function TickerItems({ prefix }: { prefix: string }) {
       {INDICATORS.map((ind, i) => (
         <span
           key={`${prefix}-${i}`}
-          className="macro-ticker-item group inline-flex items-baseline gap-2"
+          className="group inline-flex items-baseline gap-2"
           style={{ marginInline: "2rem" }}
         >
           <span
@@ -83,6 +83,7 @@ export default function MacroTicker() {
   const tweenRef = useRef<gsap.core.Tween | null>(null);
   const isPausedRef = useRef(false);
   const currentScaleRef = useRef(1);
+  const prevYRef = useRef(0);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -101,16 +102,17 @@ export default function MacroTicker() {
         repeat: -1,
       });
       tweenRef.current = tween;
+      if (isPausedRef.current) tween.pause();
 
-      let prevY = window.scrollY;
+      prevYRef.current = window.scrollY;
       let targetScale = 1;
 
       const tickerFn = () => {
         if (isPausedRef.current) return;
 
         const currY = window.scrollY;
-        const delta = currY - prevY;
-        prevY = currY;
+        const delta = currY - prevYRef.current;
+        prevYRef.current = currY;
 
         targetScale = 1 + delta * 0.15;
         targetScale = Math.max(0.2, Math.min(4, targetScale));
@@ -137,6 +139,7 @@ export default function MacroTicker() {
   };
 
   const handleMouseLeave = () => {
+    prevYRef.current = window.scrollY;
     isPausedRef.current = false;
     tweenRef.current?.resume();
   };
@@ -144,6 +147,7 @@ export default function MacroTicker() {
   return (
     <div
       className="w-full overflow-hidden flex items-center border-t border-b"
+      aria-label="Live market signals"
       style={{
         height: "64px",
         borderColor: "var(--surface-2)",
@@ -172,6 +176,7 @@ export default function MacroTicker() {
       {/* Scrolling track — duplicated for seamless loop */}
       <div
         ref={trackRef}
+        aria-hidden="true"
         className="flex items-center whitespace-nowrap"
         style={{ willChange: "transform" }}
       >
