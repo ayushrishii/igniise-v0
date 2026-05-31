@@ -233,10 +233,9 @@ igniise-PRD-v1.md      — Full product requirements document
 3. **About page** (`/about`) — brand story page per PRD §4.5; distinguish from `/thesis`
 4. **Privacy + Terms stubs** — footer links 404 currently
 5. **Phase 2 teaser** — waitlist section per PRD §4.7
-6. **Cursor v1.2 refinements** — v1.1 ships a frosted-blur disc but no tint / highlights / specular cues. If we want a richer "Liquid-Glass-flavored" treatment (per the spec §10 original vision), it needs a perf-aware redesign that keeps `backdrop-filter` working in Chromium browsers (must avoid `transform` or `will-change: transform` on the disc — see HANDOFF v1.1 entry for the landmines). Also: update the spec doc, which currently describes v1.0 and is outdated.
-7. **Preloader** — **Complete** — merged 2026-05-31. See session log below.
-8. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
-9. **Lighthouse audit** — 90+ target before launch
+6. **Preloader** — **Complete** — merged 2026-05-31. See session log below.
+7. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
+8. **Lighthouse audit** — 90+ target before launch
 
 ---
 
