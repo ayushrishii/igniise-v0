@@ -18,7 +18,13 @@ export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
+    // Mounted-flag pattern: theme can only be resolved client-side (localStorage
+    // + matchMedia don't exist on the server). The cascading render is the
+    // correct behavior here — the alternative (useSyncExternalStore) would
+    // give us SSR snapshot but still hydrate to a placeholder, same render cost.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(resolveTheme());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
