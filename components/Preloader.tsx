@@ -22,9 +22,15 @@ export default function Preloader() {
   const clipId = useId();
   const strokeLayerRef = useRef<SVGGElement>(null);
   const clipRectRef = useRef<SVGRectElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const alreadyShown = sessionStorage.getItem("igniise_preloader_shown");
+    let alreadyShown = false;
+    try {
+      alreadyShown = !!sessionStorage.getItem("igniise_preloader_shown");
+    } catch {
+      // sessionStorage unavailable — treat as first visit
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (alreadyShown || reduced) {
@@ -37,12 +43,83 @@ export default function Preloader() {
     setPhase("animating");
   }, []);
 
+  useEffect(() => {
+    if (phase !== "animating") return;
+
+    const panel = panelRef.current;
+    const strokeLayer = strokeLayerRef.current;
+    const clipRect = clipRectRef.current;
+    if (!panel || !strokeLayer || !clipRect) return;
+
+    let tlKill: (() => void) | undefined;
+
+    (async () => {
+      const { gsap } = await import("gsap");
+
+      // Measure each stroke path and set initial dash state (fully hidden)
+      const strokePaths = Array.from(
+        strokeLayer.querySelectorAll<SVGPathElement>("path")
+      );
+      strokePaths.forEach((path) => {
+        const len = path.getTotalLength();
+        gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+      });
+
+      // Ensure clip rect starts fully below the logo content
+      gsap.set(clipRect, { attr: { y: 346 } });
+
+      const tl = gsap.timeline();
+      tlKill = () => tl.kill();
+
+      // 1. Stroke draw — paths animate in with slight stagger
+      tl.to(strokePaths, {
+        strokeDashoffset: 0,
+        duration: 0.8,
+        ease: "power2.inOut",
+        stagger: 0.06,
+      });
+
+      // 2. Fill flood — clip rect sweeps from y=346 to y=0, revealing fill bottom-up
+      //    Starts at t=0.6s (overlapping the tail of the stroke draw)
+      tl.to(
+        clipRect,
+        { attr: { y: 0 }, duration: 0.7, ease: "expo.out" },
+        0.6
+      );
+
+      // 3. Hold — ~0.6s at full logo (timeline reaches t≈1.9s before lift)
+      tl.to({}, { duration: 0.6 });
+
+      // 4. Curtain lift — panel translates up out of viewport
+      tl.to(panel, {
+        y: "-100%",
+        duration: 0.9,
+        ease: "power3.inOut",
+        onStart: () => {
+          document.dispatchEvent(new CustomEvent("preloader:lifting"));
+        },
+        onComplete: () => {
+          document.documentElement.removeAttribute("data-preloading");
+          try {
+            sessionStorage.setItem("igniise_preloader_shown", "1");
+          } catch {
+            // sessionStorage unavailable (private browsing, iframe restriction)
+          }
+          setPhase("done");
+        },
+      });
+    })();
+
+    return () => { tlKill?.(); };
+  }, [phase]);
+
   if (phase !== "animating") return null;
 
   const { panel: panelColor, logo: logoColor } = COLORS[theme];
 
   return (
     <div
+      ref={panelRef}
       aria-hidden="true"
       style={{
         position: "fixed",
