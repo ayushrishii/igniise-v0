@@ -53,10 +53,10 @@ export default function Nav() {
                 key={href}
                 href={href}
                 data-magnetic
-                className={`relative font-sans text-[11px] uppercase tracking-[0.18em] transition-colors duration-300 ${
+                className={`relative font-sans text-[12px] uppercase tracking-[0.18em] transition-colors duration-300 ${
                   isActive
                     ? "text-accent"
-                    : "text-text-muted hover:text-text-primary"
+                    : "link-sweep text-text-secondary hover:text-text-primary"
                 }`}
                 aria-current={isActive ? "page" : undefined}
               >
