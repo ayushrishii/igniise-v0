@@ -24,7 +24,6 @@ export default function ThemeToggle() {
     // give us SSR snapshot but still hydrate to a placeholder, same render cost.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(resolveTheme());
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
