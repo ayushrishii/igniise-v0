@@ -400,8 +400,8 @@
                 height 450ms var(--ease-igniise),
                 margin 450ms var(--ease-igniise);
     will-change: opacity;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
 
   .cursor-glass[data-ready="true"] {
