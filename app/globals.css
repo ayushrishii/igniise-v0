@@ -20,9 +20,31 @@
   --signal-positive: #2d6a4f;
 }
 
-/* ─── Dark mode ─────────────────────────────────────────── */
+/* ─── Dark mode ─────────────────────────────────────────────
+   Two triggers:
+   (1) Explicit user choice via <html data-theme="dark"> (set by ThemeToggle).
+   (2) System preference, when the user has NOT explicitly opted into light.
+   ─────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --surface-0: #04080f;
+  --surface-1: #080e18;
+  --surface-2: #0e1622;
+  --text-primary: #fcfffc;
+  --text-secondary: rgba(252, 255, 252, 0.7);
+  --text-muted: rgba(252, 255, 252, 0.45);
+  --text-faint: rgba(252, 255, 252, 0.25);
+  --accent: #628be4;
+  --accent-hover: #7da0ed;
+  --accent-faint: rgba(98, 139, 228, 0.12);
+  --accent-secondary: #a8ccff;
+  --hairline: rgba(252, 255, 252, 0.06);
+  --hairline-accent: rgba(98, 139, 228, 0.12);
+  --signal-alert: #e07b77;
+  --signal-positive: #6db88f;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --surface-0: #04080f;
     --surface-1: #080e18;
     --surface-2: #0e1622;

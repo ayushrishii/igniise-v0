@@ -20,8 +20,19 @@ export default function RootLayout({
     <html
       lang="en-CA"
       className={`${spaceGrotesk.variable} ${ledger.variable} ${stackSansNotch.variable}`}
+      suppressHydrationWarning
     >
       <head>
+        {/* Pre-hydration theme application. Reads the user's saved choice and
+            sets data-theme BEFORE first paint, so reloading on a user-chosen
+            theme never flashes the OS preference. Must run synchronously
+            (no defer/async). suppressHydrationWarning above lets React ignore
+            the mismatch this script intentionally introduces. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`,
+          }}
+        />
         {/* Inlined cursor declaration so it applies before globals.css fetches.
             Without this, every page load (and every full navigation, e.g.
             subscribe form submit) flashes the OS cursor for one frame while

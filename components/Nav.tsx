@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Logo from "./Logo";
 import MobileNavOverlay from "./MobileNavOverlay";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/intelligence", label: "Intelligence" },
@@ -45,7 +46,8 @@ export default function Nav() {
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+        <div className="hidden md:flex items-center gap-8">
+        <nav className="flex items-center gap-8" aria-label="Primary navigation">
           {NAV_LINKS.map(({ href, label }) => {
             const isActive = pathname === href;
             return (
@@ -76,15 +78,20 @@ export default function Nav() {
             );
           })}
         </nav>
+        <ThemeToggle />
+        </div>
 
-        <button
-          className="md:hidden font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          Menu
-        </button>
+        <div className="md:hidden flex items-center gap-4">
+          <ThemeToggle />
+          <button
+            className="font-sans text-[11px] uppercase tracking-[0.18em] text-text-primary hover:text-accent transition-colors duration-300"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            Menu
+          </button>
+        </div>
       </header>
 
       <MobileNavOverlay open={mobileOpen} onClose={() => setMobileOpen(false)} />
