@@ -39,6 +39,7 @@ export default function Preloader() {
 
   return (
     <div
+      aria-hidden="true"
       style={{
         position: "fixed",
         inset: 0,
@@ -47,6 +48,7 @@ export default function Preloader() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        willChange: "transform",
       }}
     >
       <p style={{ color: logoColor, fontFamily: "sans-serif", fontSize: 14 }}>
