@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import ThesisBlock from "@/components/ThesisBlock";
 import IntelligencePreview from "@/components/IntelligencePreview";
+import Manifesto from "@/components/Manifesto";
+import SignalTaxonomy from "@/components/SignalTaxonomy";
 import SubscribeSection from "@/components/SubscribeSection";
+
+const MacroTicker = dynamic(() => import("@/components/MacroTicker"), {
+  ssr: false,
+});
 
 export const metadata: Metadata = {
   title: "igniise — Not managed. Engineered.",
@@ -20,7 +27,10 @@ export default function Home() {
     <>
       <Hero />
       <ThesisBlock />
+      <MacroTicker />
       <IntelligencePreview />
+      <Manifesto />
+      <SignalTaxonomy />
       <SubscribeSection variant="embedded" source="home" />
     </>
   );
