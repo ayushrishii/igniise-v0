@@ -27,9 +27,14 @@ export default function SignalTaxonomy() {
     <section className="py-24">
       <SectionContainer>
         <FadeIn>
-          <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent mb-12">
-            Intelligence Types
-          </p>
+          <div className="flex flex-col gap-3 mb-12">
+            <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent">
+              Intelligence Types
+            </p>
+            <h2 className="font-display font-semibold text-[clamp(22px,3vw,32px)] leading-[1.2] tracking-tight text-text-primary">
+              Three formats. One framework.
+            </h2>
+          </div>
         </FadeIn>
 
         <div className="grid grid-cols-1 md:grid-cols-3">

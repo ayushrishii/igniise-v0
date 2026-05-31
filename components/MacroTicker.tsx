@@ -114,11 +114,11 @@ export default function MacroTicker() {
         const delta = currY - prevYRef.current;
         prevYRef.current = currY;
 
-        targetScale = 1 + delta * 0.15;
-        targetScale = Math.max(0.2, Math.min(4, targetScale));
+        targetScale = 1 + delta * 0.5;
+        targetScale = Math.max(-4, Math.min(5, targetScale));
 
         currentScaleRef.current +=
-          (targetScale - currentScaleRef.current) * 0.08;
+          (targetScale - currentScaleRef.current) * 0.1;
         tween.timeScale(currentScaleRef.current);
       };
 
@@ -156,10 +156,10 @@ export default function MacroTicker() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Fixed label — desktop only */}
+      {/* Fixed label — desktop only; background covers scrolling track that transforms underneath */}
       <div
-        className="hidden md:flex flex-none items-center h-full border-r px-6"
-        style={{ width: "140px", borderColor: "var(--surface-2)" }}
+        className="hidden md:flex flex-none items-center h-full border-r px-6 relative z-10"
+        style={{ width: "140px", borderColor: "var(--surface-2)", background: "var(--surface-1)" }}
       >
         <span
           className="font-sans uppercase"

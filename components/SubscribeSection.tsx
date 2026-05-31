@@ -39,7 +39,7 @@ export default function SubscribeSection({
         <div className="flex flex-col items-start gap-6 md:max-w-[560px]">
           <GoldRule width={40} />
           <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-accent">
-            Intelligence
+            Subscribe
           </p>
           <h2 className="font-display font-semibold text-[clamp(26px,4vw,40px)] leading-[1.2] tracking-tight text-text-primary">
             The architecture, in your inbox.
