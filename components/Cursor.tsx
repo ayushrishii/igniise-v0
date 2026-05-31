@@ -6,6 +6,8 @@ const HOVER_SELECTOR =
 
 const MAGNET_RADIUS = 40;
 const MAGNET_STRENGTH = 0.35;
+const POSITION_DURATION = 0.5;
+const POSITION_EASE = "power2.out";
 
 export default function Cursor() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -28,27 +30,23 @@ export default function Cursor() {
     (async () => {
       const { gsap } = await import("gsap");
 
-      const clickEl = root.querySelector<HTMLDivElement>(".cursor-click");
-
-      // Two parallel position drivers — one for the ring stack, one for the
-      // frosted disc. Disc MUST be a top-level sibling of cursor-root (not
-      // a descendant) so backdrop-filter samples the page, not the cursor's
-      // own transformed ancestors.
+      // Two parallel position drivers. Ring uses transform (cheaper, works
+      // because the ring doesn't need backdrop-filter). Disc uses top/left
+      // to stay on the main compositor layer so backdrop-filter samples the
+      // page correctly on Chromium browsers (Dia, Arc).
       const quickX = reduced
         ? null
-        : gsap.quickTo(root, "x", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(root, "x", { duration: POSITION_DURATION, ease: POSITION_EASE });
       const quickY = reduced
         ? null
-        : gsap.quickTo(root, "y", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(root, "y", { duration: POSITION_DURATION, ease: POSITION_EASE });
 
-      // Glass uses top/left (not transform) to avoid GPU compositor promotion
-      // that isolates backdrop-filter from the page on some Chromium builds.
       const glassQuickX = reduced
         ? null
-        : gsap.quickTo(glass, "left", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(glass, "left", { duration: POSITION_DURATION, ease: POSITION_EASE });
       const glassQuickY = reduced
         ? null
-        : gsap.quickTo(glass, "top", { duration: 0.32, ease: "power2.out" });
+        : gsap.quickTo(glass, "top", { duration: POSITION_DURATION, ease: POSITION_EASE });
 
       let firstMove = true;
 
@@ -107,6 +105,7 @@ export default function Cursor() {
         const target = e.target as Element | null;
         if (target?.closest?.(HOVER_SELECTOR)) {
           root.dataset.hovered = "true";
+          glass.dataset.hovered = "true";
         }
       };
 
@@ -117,17 +116,18 @@ export default function Cursor() {
           e.relatedTarget.closest(HOVER_SELECTOR);
         if (target?.closest?.(HOVER_SELECTOR) && !relatedInteractive) {
           root.dataset.hovered = "false";
+          glass.dataset.hovered = "false";
         }
       };
 
       const handleDown = () => {
-        if (!clickEl || reduced) return;
-        gsap.to(clickEl, { scale: 0.85, duration: 0.12, ease: "power2.out" });
+        if (reduced) return;
+        root.dataset.clicked = "true";
       };
 
       const handleUp = () => {
-        if (!clickEl || reduced) return;
-        gsap.to(clickEl, { scale: 1, duration: 0.2, ease: "power2.out" });
+        if (reduced) return;
+        root.dataset.clicked = "false";
       };
 
       const handleVisibility = () => {
@@ -166,9 +166,7 @@ export default function Cursor() {
       <div ref={glassRef} className="cursor-glass" aria-hidden="true" />
       <div ref={rootRef} className="cursor-root" aria-hidden="true">
         <div className="cursor-hover-scale">
-          <div className="cursor-click">
-            <div className="cursor-ring" />
-          </div>
+          <div className="cursor-ring" />
         </div>
       </div>
     </>

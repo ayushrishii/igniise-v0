@@ -300,12 +300,12 @@
 
 /* ─── Custom cursor ─────────────────────────────────────── */
 @layer base {
+  /* Aggressively hide the OS cursor across every element, including ones
+     where Tailwind / UA styles would otherwise force cursor: pointer or
+     cursor: not-allowed. The custom ring + disc carries all affordance. */
   @media (hover: hover) {
-    html {
-      cursor: none;
-    }
-    a, button, [role="button"], input, textarea, select, label {
-      cursor: none;
+    html, body, * {
+      cursor: none !important;
     }
   }
 
@@ -330,19 +330,31 @@
     opacity: 0;
   }
 
+  /* Scale wrapper — one element drives every ring-size state, transitioned
+     via CSS. Click feedback uses the data-clicked attribute, so we don't
+     need a separate cursor-click wrapper anymore. */
   .cursor-hover-scale {
     transform: scale(1);
-    transition: transform 280ms var(--ease-igniise);
+    transition: transform 450ms var(--ease-igniise);
     will-change: transform;
   }
 
-  .cursor-click {
-    transform: scale(1);
-    will-change: transform;
+  /* Hover on interactive: ring expands */
+  .cursor-root[data-hovered="true"] .cursor-hover-scale {
+    transform: scale(2);
   }
 
-  /* Ring: explicit brand-aware stroke (no more mix-blend-mode — parent
-     transforms create stacking contexts that isolate difference blends). */
+  /* Click without hover: general tactile contract */
+  .cursor-root[data-clicked="true"] .cursor-hover-scale {
+    transform: scale(0.85);
+  }
+
+  /* Hover + click: ring shrinks down to hug the expanded disc */
+  .cursor-root[data-hovered="true"][data-clicked="true"] .cursor-hover-scale {
+    transform: scale(1.6);
+  }
+
+  /* Ring: explicit brand-aware stroke (theme-aware, no blend modes). */
   .cursor-ring {
     position: absolute;
     top: 0;
@@ -378,7 +390,10 @@
     pointer-events: none;
     z-index: 9998;
     opacity: 0;
-    transition: opacity 200ms linear;
+    transition: opacity 200ms linear,
+                width 450ms var(--ease-igniise),
+                height 450ms var(--ease-igniise),
+                margin 450ms var(--ease-igniise);
     will-change: opacity;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -392,8 +407,13 @@
     opacity: 0;
   }
 
-  .cursor-root[data-hovered="true"] .cursor-hover-scale {
-    transform: scale(1.5);
+  /* Hover on interactive: disc grows. width/height (not transform scale)
+     because transform would put the disc on its own compositor layer and
+     break backdrop-filter on Chromium browsers. */
+  .cursor-glass[data-hovered="true"] {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
   }
 
   .cursor-root[data-hovered="true"] .cursor-ring {
@@ -419,7 +439,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cursor-hover-scale,
-    .cursor-click,
     .cursor-ring,
     .cursor-glass {
       transition: none !important;
