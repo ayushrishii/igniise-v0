@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 
 type Phase = "checking" | "animating" | "done";
 
@@ -18,6 +18,8 @@ const COLORS = {
 
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>("checking");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const clipId = useId();
   const strokeLayerRef = useRef<SVGGElement>(null);
   const clipRectRef = useRef<SVGRectElement>(null);
 
@@ -31,12 +33,12 @@ export default function Preloader() {
     }
 
     document.documentElement.setAttribute("data-preloading", "");
+    setTheme(resolveTheme());
     setPhase("animating");
   }, []);
 
   if (phase !== "animating") return null;
 
-  const theme = resolveTheme();
   const { panel: panelColor, logo: logoColor } = COLORS[theme];
 
   return (
@@ -61,7 +63,7 @@ export default function Preloader() {
         xmlns="http://www.w3.org/2000/svg"
       >
           <defs>
-            <clipPath id="preloader-fill-clip">
+            <clipPath id={clipId}>
               {/*
                 userSpaceOnUse coordinates match the 692×346 viewBox.
                 Rect starts at y=346 (fully below content) and animates
@@ -87,7 +89,7 @@ export default function Preloader() {
           </g>
 
           {/* Layer 2: fill flood (clipped bottom-to-top) */}
-          <g clipPath="url(#preloader-fill-clip)">
+          <g clipPath={`url(#${clipId})`}>
             <path d="M638.733 271.495C650.066 271.495 659.253 280.682 659.253 292.015C659.253 303.348 650.066 312.535 638.733 312.535C627.4 312.535 618.213 303.348 618.213 292.015C618.213 280.682 627.4 271.495 638.733 271.495ZM638.733 275.599C634.379 275.599 630.204 277.329 627.125 280.407C624.047 283.486 622.317 287.661 622.317 292.015C622.317 296.369 624.047 300.544 627.125 303.623C630.204 306.701 634.379 308.431 638.733 308.431C643.087 308.431 647.262 306.701 650.341 303.623C653.419 300.544 655.149 296.369 655.149 292.015C655.149 287.661 653.419 283.486 650.341 280.407C647.262 277.329 643.087 275.599 638.733 275.599ZM639.759 281.755C641.326 281.755 642.85 282.267 644.099 283.213C645.347 284.16 646.252 285.489 646.676 286.998C647.099 288.506 647.017 290.112 646.442 291.57C645.987 292.725 645.242 293.737 644.287 294.513C643.881 294.843 643.757 295.435 644.064 295.858L647.69 300.853C648.12 301.445 647.697 302.275 646.966 302.275H644.106C643.819 302.275 643.55 302.138 643.381 301.906L639.444 296.488C639.276 296.256 639.007 296.119 638.72 296.119H635.524C635.03 296.119 634.629 296.52 634.629 297.014V301.379C634.629 301.874 634.228 302.275 633.734 302.275H631.42C630.926 302.275 630.525 301.874 630.525 301.379V282.65C630.525 282.156 630.926 281.755 631.42 281.755H639.759ZM639.759 285.859H635.524C635.03 285.859 634.629 286.26 634.629 286.754V291.12C634.629 291.614 635.03 292.015 635.524 292.015H639.759C640.524 292.015 641.262 291.73 641.828 291.215C642.395 290.701 642.749 289.994 642.823 289.232L642.837 288.937C642.837 288.121 642.513 287.338 641.935 286.761C641.358 286.183 640.575 285.859 639.759 285.859Z" fill={logoColor} />
             <path d="M313.774 168.523C313.774 158.633 305.756 150.615 295.865 150.615H269.003C259.113 150.615 251.095 158.633 251.095 168.523V186.431C251.095 196.322 259.113 204.339 269.003 204.339H295.865C305.756 204.339 313.774 196.322 313.774 186.431V168.523Z" fill={logoColor} />
             <path d="M322.728 168.523C322.728 158.633 330.746 150.615 340.636 150.615H367.498C377.389 150.615 385.406 158.633 385.406 168.523V186.431C385.406 196.322 377.389 204.339 367.498 204.339H340.636C330.746 204.339 322.728 196.322 322.728 186.431V168.523Z" fill={logoColor} />
