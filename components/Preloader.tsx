@@ -12,8 +12,16 @@ function resolveTheme(): "light" | "dark" {
 }
 
 const COLORS = {
-  light: { panel: "#fcfffc", logo: "#18206f" },
-  dark:  { panel: "#18206f", logo: "#ffffff" },
+  light: {
+    panel: "transparent",
+    logo: "#18206f",
+    backdrop: "blur(40px) saturate(1.8) brightness(1.04)",
+  },
+  dark: {
+    panel: "transparent",
+    logo: "#ffffff",
+    backdrop: "blur(40px) saturate(1.4) brightness(0.96)",
+  },
 };
 
 export default function Preloader() {
@@ -71,32 +79,34 @@ export default function Preloader() {
       const tl = gsap.timeline();
       tlKill = () => tl.kill();
 
-      // 1. Stroke draw — paths animate in with slight stagger
+      // 1. Stroke draw — slow, dampened, staggered per path
       tl.to(strokePaths, {
         strokeDashoffset: 0,
-        duration: 0.8,
-        ease: "power2.inOut",
-        stagger: 0.06,
+        duration: 1.8,
+        ease: "sine.inOut",
+        stagger: 0.1,
       });
 
-      // 2. Fill flood — clip rect sweeps from y=346 to y=0, revealing fill bottom-up
-      //    Starts at t=0.6s (overlapping the tail of the stroke draw)
+      // 2. Fill flood — starts at t=1.5s (after most of the draw lands),
+      //    slow enough to feel deliberate, expo.out for liquid deceleration
       tl.to(
         clipRect,
-        { attr: { y: 0 }, duration: 0.7, ease: "expo.out" },
-        0.6
+        { attr: { y: 0 }, duration: 1.2, ease: "expo.out" },
+        1.5
       );
 
-      // 3. Hold — ~0.6s at full logo (timeline reaches t≈1.9s before lift)
-      tl.to({}, { duration: 0.6 });
+      // 3. Hold — full logo visible before lift
+      tl.to({}, { duration: 0.7 });
 
       // 4. Curtain lift — panel translates up out of viewport
       tl.to(panel, {
         y: "-100%",
         duration: 0.9,
-        ease: "power3.inOut",
+        ease: "power3.out",
         onStart: () => {
-          document.dispatchEvent(new CustomEvent("preloader:lifting"));
+          gsap.delayedCall(0.4, () => {
+            document.dispatchEvent(new CustomEvent("preloader:lifting"));
+          });
         },
         onComplete: () => {
           document.documentElement.removeAttribute("data-preloading");
@@ -118,7 +128,7 @@ export default function Preloader() {
 
   if (phase !== "animating") return null;
 
-  const { panel: panelColor, logo: logoColor } = COLORS[theme];
+  const { panel: panelColor, logo: logoColor, backdrop } = COLORS[theme];
 
   return (
     <div
@@ -130,10 +140,11 @@ export default function Preloader() {
         zIndex: 9999,
         overflow: "hidden",
         backgroundColor: panelColor,
+        backdropFilter: backdrop,
+        WebkitBackdropFilter: backdrop,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        willChange: "transform",
       }}
     >
       <svg

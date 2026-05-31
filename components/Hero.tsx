@@ -74,19 +74,25 @@ export default function Hero() {
         // Repeat visit — fire immediately with original delay
         runTimeline(0.1);
       } else {
-        // First visit — wait for preloader lift signal
-        const onLifting = () => runTimeline(0);
+        // First visit — wait for preloader lift signal.
+        // fallbackId is hoisted so onLifting can clear it before the 3s fires.
+        let fallbackId: ReturnType<typeof setTimeout>;
+
+        const onLifting = () => {
+          clearTimeout(fallbackId);
+          runTimeline(0);
+        };
         document.addEventListener("preloader:lifting", onLifting, { once: true });
 
         // Safety valve: unblock hero if preloader event never arrives
-        const fallback = setTimeout(() => {
+        fallbackId = setTimeout(() => {
           document.removeEventListener("preloader:lifting", onLifting);
           runTimeline(0);
         }, 3000);
 
         cleanup = () => {
           document.removeEventListener("preloader:lifting", onLifting);
-          clearTimeout(fallback);
+          clearTimeout(fallbackId);
         };
       }
     })();
@@ -173,7 +179,7 @@ export default function Hero() {
         <div className="flex flex-col gap-1 w-full">
           {/* Line 1 — Space Grotesk 300 */}
           <div className="overflow-hidden">
-            <div ref={line1Ref}>
+            <div ref={line1Ref} style={{ transform: "translateY(110%)" }}>
               <h1 className="font-display font-bold text-[clamp(40px,6vw,80px)] leading-[1.15] tracking-tight text-text-primary">
                 Most wealth is managed.
               </h1>
