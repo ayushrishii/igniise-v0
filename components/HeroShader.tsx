@@ -25,8 +25,17 @@ const LERP_SPEED = 0.05;
 // it completes so the shader's 60fps render loop doesn't compete for frame budget.
 const SHADER_MOUNT_DELAY = 3000;
 
+// Resolve current theme considering both explicit user choice (data-theme
+// on <html>, set by ThemeToggle) and system preference fallback.
+function resolveIsDark(): boolean {
+  const explicit = document.documentElement.getAttribute("data-theme");
+  if (explicit === "dark") return true;
+  if (explicit === "light") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 export default function HeroShader() {
-  const [isDark, setIsDark]                 = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const [isDark, setIsDark]                 = useState(resolveIsDark);
   const [prefersReduced, setPrefersReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [isMd, setIsMd]                     = useState(() => window.matchMedia("(min-width: 768px)").matches);
   const [shaderMounted, setShaderMounted]   = useState(false);
@@ -41,11 +50,20 @@ export default function HeroShader() {
   const enhancedGridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setIsDark(mq.matches);
+    const update = () => setIsDark(resolveIsDark());
     update();
+    // Watch for explicit theme changes (ThemeToggle setting data-theme).
+    const html = document.documentElement;
+    const observer = new MutationObserver(update);
+    observer.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    // Watch for system preference changes — only takes effect when no explicit
+    // data-theme is set, but the resolver handles that.
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    return () => {
+      observer.disconnect();
+      mq.removeEventListener("change", update);
+    };
   }, []);
 
   useEffect(() => {
