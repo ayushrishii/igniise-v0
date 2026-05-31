@@ -233,7 +233,7 @@ igniise-PRD-v1.md      — Full product requirements document
 3. **About page** (`/about`) — brand story page per PRD §4.5; distinguish from `/thesis`
 4. **Privacy + Terms stubs** — footer links 404 currently
 5. **Phase 2 teaser** — waitlist section per PRD §4.7
-6. **Frosted-glass cursor v2** — per §10 of `docs/superpowers/specs/2026-05-30-custom-cursor-design.md`. Adds a Liquid-Glass-flavored inner disc to the hover state. Needs perf measurement (backdrop-filter on a fast-moving small element). Start with a follow-up `/brainstorm`.
+6. **Cursor v1.2 refinements** — v1.1 ships a frosted-blur disc but no tint / highlights / specular cues. If we want a richer "Liquid-Glass-flavored" treatment (per the spec §10 original vision), it needs a perf-aware redesign that keeps `backdrop-filter` working in Chromium browsers (must avoid `transform` or `will-change: transform` on the disc — see HANDOFF v1.1 entry for the landmines). Also: update the spec doc, which currently describes v1.0 and is outdated.
 7. **Preloader** — not yet brainstormed; needs a design session. Could involve logo reveal, counter, or a shader-based transition into the hero. Coordinate with hero entrance GSAP timeline. Start with `/brainstorm`.
 8. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
 9. **Lighthouse audit** — 90+ target before launch
@@ -299,3 +299,44 @@ igniise-PRD-v1.md      — Full product requirements document
 - v2 frosted-glass inner disc explicitly carved out in §10 of the spec — future experiment.
 
 **Branch ready to merge.** Next step: open `feat/custom-cursor` in a desktop browser (`npm run dev` from the worktree), walk every route in light AND dark theme to verify the cursor reads correctly, then merge to main.
+
+### 2026-05-30 (cursor v1.1 + merge)
+
+**Accordion dampening (separate commit on main, `b95b6e1`)** — scaled all `.intelligence-card` transitions 520ms → 720ms (bg-color, image width/height, panel grid-template-rows). Excerpt clip-path delay 60ms → 100ms. Read-link fade 200ms / 320ms-delay → 240ms / 480ms-delay. Same `--ease-igniise` curve, just more breathing room.
+
+**Taste-skill install** — `npx skills add Leonxlnx/taste-skill` dropped 13 design-taste skills into `.agents/skills/` with symlinks in `.claude/skills/`. All gitignored (added to `.gitignore` in `0142ec0`). Skills: brandkit, industrial-brutalist-ui, gpt-taste, image-to-code, imagegen-frontend-mobile, imagegen-frontend-web, minimalist-ui, full-output-enforcement, redesign-existing-projects, high-end-visual-design, stitch-design-taste, design-taste-frontend, design-taste-frontend-v1. Per-skill security: all low-risk per Gen/Socket/Snyk, v1 unscanned.
+
+**Cursor v1 → v1.1 evolution** — v1.0 shipped per the entry above (hairline ring, `mix-blend-mode: difference`, GSAP `quickTo` at 0.18s `power3`). On browser-testing, user wanted (a) glassmorphism on an inner disc, (b) explicit theme-aware colors (the difference-blend was bugged anyway — see below), (c) more dampening, (d) the OS cursor hidden on first paint.
+
+**What actually shipped (v1.1, merged in `5d1564f`):**
+
+- **Two top-level cursor elements**, NOT one nested tree:
+  - `.cursor-root` — position-fixed point, drives the ring stack via GSAP `quickTo(x, y)` (transform)
+  - `.cursor-glass` — position-fixed sibling, drives via GSAP `quickTo(left, top)` (NOT transform — see below)
+- **Ring** is a 24px hairline with `border: 1px solid color-mix(in srgb, var(--text-primary) 70%, transparent)`. Theme-aware (dark navy in light mode, off-white in dark). No blend modes.
+- **Disc** is a 22px frosted lens with `backdrop-filter: blur(8px)`. No tint, no highlights, no inner gradient — pure blur. Centered via margin (`-11px 0 0 -11px`), NOT `transform: translate`, so GSAP can own the transform without conflict.
+- **State machine** is fully CSS-driven via `data-hovered` / `data-clicked` attributes on `.cursor-root` and `.cursor-glass`. JS only toggles attributes; no GSAP scale tweens.
+  - Idle: ring 24px, disc 22px
+  - Hover on interactive: ring scales 2× (48px), disc grows to 36px (via width/height transition)
+  - Click on interactive (hover + click): ring shrinks to 1.6× (≈38px) to **hug** the expanded disc
+  - Click on empty space: ring contracts to 0.85× (general tactile feedback)
+- **Dampening:** position lerp `0.50s` `power2.out` (was 0.18s `power3`); scale + width/height transitions `450ms` `var(--ease-igniise)`.
+
+**Three non-obvious technical landmines hit (and resolved):**
+
+1. **`mix-blend-mode: difference` was broken from the start.** The parent wrappers had `transform: scale(1)` which creates a backdrop root, isolating the difference-blend from the page. The white ring was blending against its own transparent parent (i.e., not at all). Fix: dropped difference entirely, switched to explicit `var(--text-primary)`-based colors.
+2. **`backdrop-filter` on a nested disc samples nothing.** Same reason — transformed ancestors create backdrop roots that isolate the disc from the page backdrop. Fix: hoisted `.cursor-glass` to be a top-level sibling of `.cursor-root`, NOT a descendant.
+3. **`backdrop-filter` breaks in Chromium browsers (Dia, Arc) when the element is on its own GPU compositor layer.** `transform: translate3d(...)` (which GSAP `quickTo(x, y)` writes) and `will-change: transform` both force compositor promotion. Fix: glass position is driven via `top`/`left` (GSAP `quickTo("left", ...)`) and `will-change` excludes `transform`. Verified in Dia + Safari.
+
+**OS cursor first-paint trick:** `cursor: none` on `html, body, *` is honored, but macOS doesn't repaint the OS cursor until the next pointer event — so the previous cursor lingers visually until the user touches the trackpad. Workaround: declare `cursor: url("<1×1 transparent png>") 0 0, none !important` instead. A URL-based cursor commits on first paint where `none` defers.
+
+**Files touched in v1.1 (vs. spec's original architecture):**
+- `components/Cursor.tsx` — restructured: glass is now a sibling, click element removed (CSS-driven state)
+- `app/globals.css` — cursor block fully rewritten: theme-aware colors, top-level glass with `backdrop-filter`, data-attribute state machine, transparent-PNG cursor declaration
+- `components/Nav.tsx`, `SubscribeForm.tsx`, `SubscribePageForm.tsx`, `IntelligenceCard.tsx` — `data-magnetic` attributes (unchanged from v1.0)
+
+**The `docs/superpowers/specs/2026-05-30-custom-cursor-design.md` spec is now outdated** — it describes v1.0. The actual shipped state is v1.1 per the above. If we revisit this, either update the spec or write a v1.1 spec doc and supersede.
+
+**Worktree:** `/Users/ramneek/Downloads/igniise/.worktrees/feat-custom-cursor` still exists on branch `feat/custom-cursor`. Safe to remove with `git worktree remove .worktrees/feat-custom-cursor` and `git branch -d feat/custom-cursor` once verified nothing's broken on main.
+
+**Known follow-up (separate from cursor work):** `eslint.config.mjs` globally-ignores `.next/**` (root only), but not `**/.next/**` (nested copies inside worktrees). When a worktree has a build cache, `npm run lint` from the repo root surfaces hundreds of errors from `.worktrees/*/.next/**`. Source code lint is clean; this is a config-gap noise issue. Fix: add `**/.next/**` to the `globalIgnores` array.
