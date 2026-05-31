@@ -478,6 +478,12 @@
       transition: none !important;
     }
   }
+
+  /* Preloader active: hide custom cursor until panel fully exits viewport. */
+  html[data-preloading] .cursor-root,
+  html[data-preloading] .cursor-glass {
+    opacity: 0 !important;
+  }
 }
 
 /* ─── Base resets ───────────────────────────────────────── */
