@@ -298,6 +298,159 @@
   }
 }
 
+/* ─── Custom cursor ─────────────────────────────────────── */
+@layer base {
+  /* Aggressively hide the OS cursor across every element, including ones
+     where Tailwind / UA styles would otherwise force cursor: pointer or
+     cursor: not-allowed. The custom ring + disc carries all affordance.
+
+     A 1×1 transparent PNG (rather than `cursor: none`) is used because
+     macOS does not re-paint the OS cursor until the next pointer event,
+     so `none` alone leaves the previous cursor visible on page load until
+     the user moves the trackpad. A URL-based cursor commits on first paint. */
+  @media (hover: hover) {
+    html, body, * {
+      cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none !important;
+    }
+  }
+
+  .cursor-root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 200ms linear;
+    will-change: transform, opacity;
+  }
+
+  .cursor-root[data-ready="true"] {
+    opacity: 1;
+  }
+
+  .cursor-root[data-offscreen="true"] {
+    opacity: 0;
+  }
+
+  /* Scale wrapper — one element drives every ring-size state, transitioned
+     via CSS. Click feedback uses the data-clicked attribute, so we don't
+     need a separate cursor-click wrapper anymore. */
+  .cursor-hover-scale {
+    transform: scale(1);
+    transition: transform 450ms var(--ease-igniise);
+    will-change: transform;
+  }
+
+  /* Hover on interactive: ring expands */
+  .cursor-root[data-hovered="true"] .cursor-hover-scale {
+    transform: scale(2);
+  }
+
+  /* Click without hover: general tactile contract */
+  .cursor-root[data-clicked="true"] .cursor-hover-scale {
+    transform: scale(0.85);
+  }
+
+  /* Hover + click: ring shrinks down to hug the expanded disc */
+  .cursor-root[data-hovered="true"][data-clicked="true"] .cursor-hover-scale {
+    transform: scale(1.6);
+  }
+
+  /* Ring: explicit brand-aware stroke (theme-aware, no blend modes). */
+  .cursor-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 70%, transparent);
+    border-radius: 50%;
+    background-color: transparent;
+    transform: translate(-50%, -50%);
+    transition: border-color 280ms var(--ease-igniise);
+  }
+
+  /* Glass: a pure frosted lens sitting inside the ring's interior. Just
+     backdrop-filter — no tint, no highlights, no scale. Must be a top-level
+     sibling of .cursor-root (transformed ancestors create backdrop roots
+     that isolate backdrop-filter from the page).
+
+     CRITICAL: position is driven via top/left from JS, NOT transform, and
+     will-change does NOT include transform. Both would promote this disc to
+     its own GPU compositor layer, which in some Chromium browsers (Dia,
+     Arc, certain Chrome configs) isolates backdrop-filter from the page
+     backdrop. The trade-off is slightly more paint cost per frame, which
+     is negligible on a single 22px element. */
+  .cursor-glass {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0;
+    transition: opacity 200ms linear,
+                width 450ms var(--ease-igniise),
+                height 450ms var(--ease-igniise),
+                margin 450ms var(--ease-igniise);
+    will-change: opacity;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .cursor-glass[data-ready="true"] {
+    opacity: 1;
+  }
+
+  .cursor-glass[data-offscreen="true"] {
+    opacity: 0;
+  }
+
+  /* Hover on interactive: disc grows. width/height (not transform scale)
+     because transform would put the disc on its own compositor layer and
+     break backdrop-filter on Chromium browsers. */
+  .cursor-glass[data-hovered="true"] {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+  }
+
+  .cursor-root[data-hovered="true"] .cursor-ring {
+    border-color: color-mix(in srgb, var(--text-primary) 90%, transparent);
+  }
+
+  /* Touch / no-hover devices keep the OS cursor; the React component
+     also no-ops on these, but this guards against any flicker. */
+  @media (hover: none) {
+    .cursor-root,
+    .cursor-glass { display: none; }
+  }
+
+  /* Reduced-transparency: drop backdrop-filter entirely. The ring alone
+     remains as the cursor — disc becomes invisible. */
+  @media (prefers-reduced-transparency: reduce) {
+    .cursor-glass {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-hover-scale,
+    .cursor-ring,
+    .cursor-glass {
+      transition: none !important;
+    }
+  }
+}
+
 /* ─── Base resets ───────────────────────────────────────── */
 *,
 *::before,

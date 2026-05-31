@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { spaceGrotesk, ledger, stackSansNotch } from "./fonts";
 import PageShell from "@/components/PageShell";
 import SmoothScroll from "@/components/SmoothScroll";
+import Cursor from "@/components/Cursor";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <SmoothScroll />
+        <Cursor />
         <PageShell>{children}</PageShell>
       </body>
     </html>

@@ -52,6 +52,7 @@ export default function Nav() {
               <Link
                 key={href}
                 href={href}
+                data-magnetic
                 className={`relative font-sans text-[11px] uppercase tracking-[0.18em] transition-colors duration-300 ${
                   isActive
                     ? "text-accent"
