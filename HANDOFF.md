@@ -234,7 +234,7 @@ igniise-PRD-v1.md      — Full product requirements document
 4. **Privacy + Terms stubs** — footer links 404 currently
 5. **Phase 2 teaser** — waitlist section per PRD §4.7
 6. **Cursor v1.2 refinements** — v1.1 ships a frosted-blur disc but no tint / highlights / specular cues. If we want a richer "Liquid-Glass-flavored" treatment (per the spec §10 original vision), it needs a perf-aware redesign that keeps `backdrop-filter` working in Chromium browsers (must avoid `transform` or `will-change: transform` on the disc — see HANDOFF v1.1 entry for the landmines). Also: update the spec doc, which currently describes v1.0 and is outdated.
-7. **Preloader** — not yet brainstormed; needs a design session. Could involve logo reveal, counter, or a shader-based transition into the hero. Coordinate with hero entrance GSAP timeline. Start with `/brainstorm`.
+7. **Preloader** — **Complete** — merged 2026-05-31. See session log below.
 8. **Data integration** — FRED + GDPNow + Alpha Vantage APIs, Claude API synthesis, Supabase storage
 9. **Lighthouse audit** — 90+ target before launch
 
@@ -340,3 +340,21 @@ igniise-PRD-v1.md      — Full product requirements document
 **Worktree:** `/Users/ramneek/Downloads/igniise/.worktrees/feat-custom-cursor` still exists on branch `feat/custom-cursor`. Safe to remove with `git worktree remove .worktrees/feat-custom-cursor` and `git branch -d feat/custom-cursor` once verified nothing's broken on main.
 
 **Known follow-up (separate from cursor work):** `eslint.config.mjs` globally-ignores `.next/**` (root only), but not `**/.next/**` (nested copies inside worktrees). When a worktree has a build cache, `npm run lint` from the repo root surfaces hundreds of errors from `.worktrees/*/.next/**`. Source code lint is clean; this is a config-gap noise issue. Fix: add `**/.next/**` to the `globalIgnores` array.
+
+### 2026-05-31 (preloader)
+
+- Brainstormed, spec'd, planned, and implemented the preloader in a single session.
+- Spec: `docs/superpowers/specs/2026-05-31-preloader-design.md`
+- Plan: `docs/superpowers/plans/2026-05-31-preloader.md`
+- Merged to `main` via worktree `feat/preloader` (c318ae3).
+
+**What shipped:**
+- `components/Preloader.tsx` — new client component. Session-gated (first visit only via `igniise_preloader_shown` in sessionStorage). Phase state machine: `checking → animating → done`. Theme resolved in effect (not render). Two-layer inline SVG logo: stroke `<g ref={strokeLayerRef}>` (draw animation via `strokeDashoffset`) + fill `<g clipPath={...}>` (flood via SVG clipRect y-animation). `useId()` for clipPath ID safety.
+- GSAP timeline: stroke draw 1.8s `sine.inOut` stagger 0.1 → fill flood 1.2s `expo.out` starts at t=1.5s → hold 0.7s → curtain lift `power3.out` 0.9s.
+- **Frosted glass panel**: fully transparent background + `blur(40px) saturate/brightness` — no tint. Light: `brightness(1.04)`, dark: `brightness(0.96)`.
+- `data-preloading` on `<html>` hides custom cursor throughout; removed in lift `onComplete` and cleanup.
+- `preloader:lifting` custom DOM event dispatched 0.4s into the lift (delayed with `gsap.delayedCall`); Hero listens and fires its entrance timeline on receipt.
+- **Hero fixes**: Line 1 starts at `translateY(110%)` inline so it's clipped before timeline fires (no flash). Double-fire bug fixed by hoisting `fallbackId` so `onLifting` clears the 3s safety-valve timer.
+- Reduced motion: preloader skipped entirely (session key not set, so runs on next normal visit).
+
+**Known edge:** `backdrop-filter` may not show on the frosted panel during the lift in some Chromium builds (Arc, Dia) — same compositor-promotion issue as cursor disc. Effect is only visible during draw/hold where it works correctly; the lift is fast enough that the degradation is imperceptible.
