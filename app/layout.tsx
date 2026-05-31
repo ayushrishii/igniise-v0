@@ -21,6 +21,17 @@ export default function RootLayout({
       lang="en-CA"
       className={`${spaceGrotesk.variable} ${ledger.variable} ${stackSansNotch.variable}`}
     >
+      <head>
+        {/* Inlined cursor declaration so it applies before globals.css fetches.
+            Without this, every page load (and every full navigation, e.g.
+            subscribe form submit) flashes the OS cursor for one frame while
+            the external stylesheet loads. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `@media (hover: hover){html,body,*,*::before,*::after,*:hover,*:active,*:focus,*:focus-visible{cursor:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIvPg==") 0 0,none !important}}`,
+          }}
+        />
+      </head>
       <body className="font-sans bg-surface-0 text-text-primary">
         <a
           href="#main-content"

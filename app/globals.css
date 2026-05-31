@@ -300,17 +300,20 @@
 
 /* ─── Custom cursor ─────────────────────────────────────── */
 @layer base {
-  /* Aggressively hide the OS cursor across every element, including ones
-     where Tailwind / UA styles would otherwise force cursor: pointer or
-     cursor: not-allowed. The custom ring + disc carries all affordance.
+  /* Aggressively hide the OS cursor across every element + interactive state.
+     The custom ring + disc carries all affordance.
 
-     A 1×1 transparent PNG (rather than `cursor: none`) is used because
-     macOS does not re-paint the OS cursor until the next pointer event,
-     so `none` alone leaves the previous cursor visible on page load until
-     the user moves the trackpad. A URL-based cursor commits on first paint. */
+     A URL-based cursor (a 32×32 empty SVG) is used instead of `cursor: none`
+     because macOS does not re-paint the OS cursor until the next pointer
+     event — so `none` alone leaves the previous cursor visible until the
+     user moves the trackpad. A URL cursor commits on first paint.
+
+     This rule is ALSO inlined in app/layout.tsx <head> so it applies before
+     this stylesheet fetches; keeping it here too for completeness. */
   @media (hover: hover) {
-    html, body, * {
-      cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") 0 0, none !important;
+    html, body, *, *::before, *::after,
+    *:hover, *:active, *:focus, *:focus-visible {
+      cursor: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIvPg==") 0 0, none !important;
     }
   }
 
