@@ -110,7 +110,10 @@ export default function Preloader() {
       });
     })();
 
-    return () => { tlKill?.(); };
+    return () => {
+      tlKill?.();
+      document.documentElement.removeAttribute("data-preloading");
+    };
   }, [phase]);
 
   if (phase !== "animating") return null;
