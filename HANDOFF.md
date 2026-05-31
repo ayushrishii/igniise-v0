@@ -57,6 +57,9 @@ Developer spec: `igniise-developer-draft-v2.md`
 - `ThesisBlock.tsx` — two-column layout, ghost "01" watermark numeral
 - `IntelligencePreview.tsx` — surface-1 bg, 4px blue left border, right-anchored "All intelligence →"
 - `IntelligenceCard.tsx` — accordion-style: collapsed shows title + rounded thumbnail; on hover/focus/tap the image grows to fill the right column, excerpt + Read → wipe in, card gets a soft blue bg tint. Title padding is fixed so text never reflows.
+- `MacroTicker.tsx` — full-width GSAP marquee of 8 macro indicators (GDPNow, Fed Funds, 10Y Yield, 2Y/10Y, CPI YoY, VIX, Gold, DXY). Scroll-velocity drives `timeScale()` for kinetic acceleration. Hover pauses. Direction-colored values (green ↑ / red ↓ / muted →). "Live Signal" fixed label desktop-only. Client component. SSR-safe (all GSAP in useEffect). **Note:** `ssr: false` in `dynamic()` is disallowed in Server Components in Next.js 16 — import directly.
+- `Manifesto.tsx` — five numbered principles with ghost numerals (01–05), FadeIn stagger (`delay={i * 0.12}`, `rise={40}`). Server component.
+- `SignalTaxonomy.tsx` — three-column grid (Architecture Read / Signal Brief / Structural Alert), cadence + read time + copy per column, hover tint via `hover:bg-[var(--surface-2)]` + padding transition. Server component.
 - `IntelligenceReader.tsx` — article layout wrapper
 - `SubscribeSection.tsx` — embedded and condensed variants
 - `SubscribeForm.tsx` — email input + btn-sweep submit
@@ -339,6 +342,19 @@ igniise-PRD-v1.md      — Full product requirements document
 **Worktree:** `/Users/ramneek/Downloads/igniise/.worktrees/feat-custom-cursor` still exists on branch `feat/custom-cursor`. Safe to remove with `git worktree remove .worktrees/feat-custom-cursor` and `git branch -d feat/custom-cursor` once verified nothing's broken on main.
 
 **Known follow-up (separate from cursor work):** `eslint.config.mjs` globally-ignores `.next/**` (root only), but not `**/.next/**` (nested copies inside worktrees). When a worktree has a build cache, `npm run lint` from the repo root surfaces hundreds of errors from `.worktrees/*/.next/**`. Source code lint is clean; this is a config-gap noise issue. Fix: add `**/.next/**` to the `globalIgnores` array.
+
+### 2026-05-31 (homepage expansion)
+
+- Brainstormed, spec'd, planned, and implemented three new home page sections in a single session.
+- Spec: `docs/superpowers/specs/2026-05-31-homepage-expansion-design.md`
+- Plan: `docs/superpowers/plans/2026-05-31-homepage-expansion.md`
+- New page order: Hero → ThesisBlock → **MacroTicker** → IntelligencePreview → **Manifesto** → **SignalTaxonomy** → SubscribeSection
+
+**MacroTicker:** Full-width 64px band, `var(--surface-1)` bg, `var(--surface-2)` borders. 8 hardcoded indicators (Phase 1; real API data in Phase 2). GSAP `xPercent: -50, repeat: -1` marquee, scroll-velocity drives `timeScale()` via lerp (factor 0.08, clamp 0.2–4). Hover pauses the strip; individual item hover shifts label to accent. Green/red/muted direction coloring on value+arrow. Deferred GSAP import inside useEffect (codebase pattern). **Next.js 16 note:** `ssr: false` in `next/dynamic` is disallowed in Server Components — MacroTicker is imported directly; SSR is safe because all `window`/GSAP access is inside useEffect.
+
+**Manifesto:** Five numbered principles with ghost numerals 01–05, FadeIn stagger. Copy lives in component-level `PRINCIPLES` array — edit there to update.
+
+**SignalTaxonomy:** Three-column grid, one per intelligence type. Hover tint via Tailwind arbitrary value `hover:bg-[var(--surface-2)]` + `hover:px-8` padding transition. No client JS.
 
 ### 2026-05-31 (preloader)
 
