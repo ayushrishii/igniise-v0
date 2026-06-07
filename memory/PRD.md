@@ -158,6 +158,11 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
   kpi/chart/callout/table blocks and shows a per-block badge (`block-validation`) that flips green→red
   on malformed JSON, plus a save-time `block-warning`.
 - **Quick win — removed unused `shaders` npm dependency** (Hero uses `ogl`). Leaner bundle.
+- **PATCH (partial) instrument update.** New `PATCH /api/admin/instruments/{id}` (`InstrumentPatch`,
+  `model_dump(exclude_unset=True)`) sets only the supplied fields, preserves the rest, guards symbol
+  uniqueness (409), auth-gated. The CMS Tape enable/disable toggle (`TapeManager`) now sends just
+  `{enabled}` via `api.patchInstrument` instead of re-PUTting the whole object. Tested:
+  `test_igniise_patch.py` 6/6 + UI toggle verified (single PATCH on the wire).
 - **Bug fixed (pre-existing):** mobile `MobileNavOverlay` self-closed on mount (close-on-route-change
   effect fired on mount) — guarded with a `prevPath` ref so the mobile menu (and the new Reading link)
   open correctly.
@@ -173,7 +178,7 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
 - **P1 (done · iteration 7):** ~~Personalised daily "Reading" per principal's instrument set
   (conversion engine).~~ ✅  ~~Inline JSON validation per block in the editor.~~ ✅
 - **Refactor (done · iteration 7):** ~~remove the unused `shaders` npm dependency.~~ ✅
-- **P1:** PATCH (partial) instrument update.
+- **P1 (done · iteration 7):** ~~PATCH (partial) instrument update.~~ ✅
 - **P1:** Email notification (Resend) when a new contact brief lands — deferred (needs Resend key).
 - **P2:** Buttondown key in prod; Lighthouse 90+; prune font preloads.
 - **P2:** Event Annotations on IntelChart.

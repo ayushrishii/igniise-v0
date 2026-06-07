@@ -38,7 +38,7 @@ export default function TapeManager() {
   }, [load]);
 
   const toggleEnabled = async (it: Instrument) => {
-    await api.updateInstrument(it.id, { ...it, enabled: !it.enabled });
+    await api.patchInstrument(it.id, { enabled: !it.enabled });
     load();
   };
 

@@ -98,6 +98,8 @@ export const api = {
     request<Instrument>("/admin/instruments", { method: "POST", body: b }),
   updateInstrument: (id: string, b: Partial<Instrument>) =>
     request<Instrument>(`/admin/instruments/${id}`, { method: "PUT", body: b }),
+  patchInstrument: (id: string, b: Partial<Instrument>) =>
+    request<Instrument>(`/admin/instruments/${id}`, { method: "PATCH", body: b }),
   deleteInstrument: (id: string) =>
     request(`/admin/instruments/${id}`, { method: "DELETE" }),
   reorderInstruments: (ids: string[]) =>

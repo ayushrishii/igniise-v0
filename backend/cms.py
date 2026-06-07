@@ -172,6 +172,36 @@ async def admin_update_instrument(iid: str, payload: InstrumentIn, db=Depends(ge
     return _instrument_out(res)
 
 
+class InstrumentPatch(BaseModel):
+    symbol: str | None = None
+    label: str | None = None
+    group: str | None = None
+    desc: str | None = None
+    fmt: str | None = None
+    baseline: float | None = None
+    enabled: bool | None = None
+
+
+@router.patch("/api/admin/instruments/{iid}")
+async def admin_patch_instrument(iid: str, payload: InstrumentPatch, db=Depends(get_db), _=Depends(get_current_admin)):
+    """Partial update — set only the fields the caller actually sent (e.g. just `enabled`)."""
+    oid = _oid(iid)
+    existing = await db.instruments.find_one({"_id": oid})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Not found")
+    update = payload.model_dump(exclude_unset=True)
+    if not update:
+        return _instrument_out(existing)
+    new_symbol = update.get("symbol")
+    if new_symbol and new_symbol != existing["symbol"]:
+        if await db.instruments.find_one({"symbol": new_symbol, "_id": {"$ne": oid}}):
+            raise HTTPException(status_code=409, detail="Symbol already exists")
+    res = await db.instruments.find_one_and_update(
+        {"_id": oid}, {"$set": update}, return_document=True)
+    bust_cache()
+    return _instrument_out(res)
+
+
 @router.delete("/api/admin/instruments/{iid}")
 async def admin_delete_instrument(iid: str, db=Depends(get_db), _=Depends(get_current_admin)):
     res = await db.instruments.delete_one({"_id": _oid(iid)})
