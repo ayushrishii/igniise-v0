@@ -1,0 +1,48 @@
+{
+  "summary": "Frontend e2e tested igniise /reading personalised composer (P0 of iteration), CMS JSON-block validation quick win, and regression smoke (home, intelligence, theme, hydration). All Reading flows pass end-to-end — composer Step 1/Step 2 gating, max-8 cap, invalid-email error, happy-path editorial+tape+pieces with live Claude editorial (~6s), markdown-asterisks stripped, piece card navigation, profile email display, edit-selection round trip preserving selection+email, and the kicker: localStorage('igniise-reading') auto-restore-and-auto-compose on reload. CMS inline JSON badges flip green→red on a corrupted brace and the save-time warning appears. Regressions pass: homepage hero + market board, /intelligence 3 article cards, theme toggle flips data-theme and persists across reload, zero React #418/hydration errors and zero pageerrors on /, /intelligence, /reading. ONE bug found: the mobile MENU button never opens the MobileNavOverlay (it mounts and self-closes due to a pathname useEffect firing on mount) — so the 'Reading' link in the mobile overlay is unreachable.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "MobileNavOverlay (header MENU on mobile)",
+        "issue": "Tapping 'MENU' on mobile (<md) sets mobileOpen=true and mounts <MobileNavOverlay/>, but the overlay's first useEffect — `useEffect(() => { onClose(); }, [pathname, onClose])` — fires immediately on mount and calls onClose(), which flips mobileOpen back to false in <Nav/>. Net result: the overlay never becomes visible, no [role=dialog] is rendered after the click (verified: dialog count = 0 after click on 390x844). Consequently the new 'Reading' link inside the mobile overlay is unreachable on mobile, which directly contradicts the iteration acceptance ('Reading link appears in the mobile menu overlay').",
+        "selector": "/app/frontend/components/MobileNavOverlay.tsx lines 28-30",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Reading composer",
+        "issues": [
+          "[Minor / spec drift, not a blocker] The 'Compose my reading' button is enabled the moment ANY non-empty string is in the email box — including obviously invalid values like 'not-an-email'. The acceptance test asks for the error to appear ON SUBMIT (which works — server returns 'That address doesn't resolve.' and it renders in [data-testid=reading-error]). Consider adding a cheap client-side regex so the button stays disabled until the email looks valid, to avoid a round-trip for the common typo case."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "FIX MobileNavOverlay self-close-on-mount bug. Suggested patch — gate the close-on-route-change effect with a ref so it only fires on actual pathname transitions, not on initial mount:\n\n  const prevPath = useRef(pathname);\n  useEffect(() => {\n    if (prevPath.current !== pathname) {\n      onClose();\n      prevPath.current = pathname;\n    }\n  }, [pathname, onClose]);\n\nAlternative: drop the `onClose` dependency and use an isMounted ref. After the fix, the 'Reading' (and all other) mobile nav links will be reachable.",
+    "(Optional polish) Add a regex pre-check on the reading email field so [data-testid=compose-reading-btn] stays disabled for syntactically invalid emails, reducing avoidable server round-trips."
+  ],
+  "critical_code_review_comments": [
+    "MobileNavOverlay.tsx: useEffect on [pathname, onClose] fires on mount and immediately closes the menu — classic 'effect-runs-on-mount-with-changing-dep' bug. Use a ref to track previous pathname.",
+    "ReadingRoom.tsx runCompose: relies entirely on server-side email validation. Acceptable, but loading state is set inside try/finally and error is read from data.error — fine. Consider surfacing a friendlier 'wait — composing…' helper for the first-call cold path (Claude takes 5–15s).",
+    "PersonalReading.clean() strips markdown emphasis well — confirmed live (no `*foo*` in rendered editorial); body has h2 + dek + paragraphs as required.",
+    "InstrumentPicker correctly disables non-selected chips at max=8 via `atMax` and aria-pressed reflects state — accessible and testable.",
+    "ReadingRoom localStorage restore filters by current instrument universe (`saved.symbols.filter(...)`) — robust against stale/removed symbols. Good."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (already 62/62 pytest)", "frontend": "11/12 acceptance items pass (mobile-nav overlay open blocked by the MobileNavOverlay self-close bug)"},
+  "test_credentials": "Admin: ayush@igniise.com / Sovereign-Engineered-2026 (login at /admin)",
+  "seed_data_creation": "None. Used existing public instrument universe (BZ=F, GC=F, ^TNX) and a throwaway email principal@example.com. localStorage key 'igniise-reading' was set/cleared during the auto-restore test only.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Reading flow on desktop is fully working end-to-end including localStorage auto-restore. Do NOT re-deep-test the Reading desktop happy path — focus retest on the mobile MENU → overlay → /reading link path once the MobileNavOverlay fix lands. Note Claude editorial is cached per (date, sorted-symbol-set) in db.reading_reads; the same {BZ=F, GC=F, ^TNX} + today combo will return instantly from cache on subsequent runs. Preloader overlay [data-testid=preloader-overlay] appears on first session visit — dismiss via [data-testid=preloader-skip-button]. To force fresh-composer state, clear localStorage('igniise-reading') before the test.",
+  "rca of the issue": {
+    "bug": "Mobile menu button never opens the MobileNavOverlay; 'Reading' link inside it is unreachable on mobile.",
+    "reproduction": "1) Open https://market-intel-staging-1.preview.emergentagent.com/ at viewport 390x844. 2) Dismiss preloader. 3) Click the 'MENU' button (aria-label='Open navigation menu'). 4) Observe: no [role=dialog] mounts, no overlay becomes visible. document.querySelectorAll('[role=dialog]').length === 0 immediately after the click.",
+    "root_cause": "MobileNavOverlay.tsx has `useEffect(() => { onClose(); }, [pathname, onClose])`. React fires this effect on the initial render of the overlay (i.e. as soon as `open` flips true and the component mounts past `if (!open) return null;`). That call to onClose() resets `mobileOpen` to false in <Nav/>, unmounting the overlay before it ever paints. The intent of the effect is 'close on route change' but it has no guard against the mount run.",
+    "mitigation": "Track previous pathname in a useRef and only call onClose when it actually changes (snippet provided in action_items). Alternatively, listen to Next router events rather than depending on the pathname value itself."
+  }
+}
