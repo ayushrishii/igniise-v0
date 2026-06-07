@@ -138,14 +138,45 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
 - Tested (iteration 6): backend 21/21 pytest green; frontend 100% on all 4 features + 4 regressions;
   no hydration errors in either theme; object-storage upload→serve round-trip verified.
 
+### 2026-02 — P1: Personalised daily "Reading" + quick wins (iteration 7)
+- **Personalised Reading (`/reading`) — the conversion engine.** Email-gated composer: a principal
+  curates an instrument set (grouped chips, max 8) and gets a tailored reading composed of
+  (1) a Claude editorial written for that exact instrument mix, (2) the live tape filtered to just
+  their instruments, and (3) curated Intelligence pieces matched by keyword relevance. Selection +
+  email persist to `subscribers` (`source: "reading"`) — the composer doubles as a conversion surface.
+  - Backend new module `reading.py`: `GET /api/reading/instruments` (public universe),
+    `POST /api/reading` (email/symbol validation, honeypot, profile upsert, tape filter via
+    `market.get_market`, relevance match against published Intelligence, Claude editorial **cached per
+    day + sorted instrument-set** in `reading_reads`, fallback editorial on model failure). Mounted in
+    `server.py`.
+  - Frontend: `app/reading/page.tsx` + `components/reading/{ReadingRoom,InstrumentPicker,PersonalReading}.tsx`
+    + `lib/reading.ts`. localStorage(`igniise-reading`) auto-restores + auto-composes for returning
+    principals; "Edit selection" round-trips back to the composer preserving state; client-side email
+    pre-check; `clean()` strips any stray markdown emphasis from the editorial. "Reading" link added to
+    Nav + mobile overlay + sitemap.
+- **Quick win — CMS inline JSON validation.** `IntelManager` editor now parses fenced
+  kpi/chart/callout/table blocks and shows a per-block badge (`block-validation`) that flips green→red
+  on malformed JSON, plus a save-time `block-warning`.
+- **Quick win — removed unused `shaders` npm dependency** (Hero uses `ogl`). Leaner bundle.
+- **Bug fixed (pre-existing):** mobile `MobileNavOverlay` self-closed on mount (close-on-route-change
+  effect fired on mount) — guarded with a `prevPath` ref so the mobile menu (and the new Reading link)
+  open correctly.
+- Tested (iteration 7): backend **62/62** pytest (incl. new `test_igniise_reading.py` 8/8);
+  frontend e2e 12/12 after the mobile-nav fix — composer gating, max-8 cap, live editorial + tape +
+  matched pieces, piece navigation, edit-selection round trip, localStorage auto-restore, CMS JSON
+  badges, theme/hydration regressions; mobile overlay → Reading link verified.
+
 ## Backlog
 - **P0 (done · iteration 6):** ~~CMS insert-block toolbar + live preview + drafter table block.~~ ✅
 - **P1 (done · iteration 6):** ~~Light/dark theme toggle.~~ ✅  ~~Contact capture form.~~ ✅
   ~~Image upload for Intelligence + CMS subscriber/contact view.~~ ✅
-- **P1:** PATCH (partial) instrument update; inline JSON validation per block in the editor.
-- **P1:** Personalised daily "Reading" per principal's instrument set (conversion engine).
+- **P1 (done · iteration 7):** ~~Personalised daily "Reading" per principal's instrument set
+  (conversion engine).~~ ✅  ~~Inline JSON validation per block in the editor.~~ ✅
+- **Refactor (done · iteration 7):** ~~remove the unused `shaders` npm dependency.~~ ✅
+- **P1:** PATCH (partial) instrument update.
+- **P1:** Email notification (Resend) when a new contact brief lands — deferred (needs Resend key).
 - **P2:** Buttondown key in prod; Lighthouse 90+; prune font preloads.
-- **Refactor:** remove the unused `shaders` npm dependency (replaced by `ogl`).
+- **P2:** Event Annotations on IntelChart.
 
 ## Code-review hardening (2026-01)
 - Admin auth moved from localStorage token → **httpOnly Secure SameSite cookie** (Bearer still

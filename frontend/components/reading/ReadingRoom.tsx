@@ -15,6 +15,8 @@ import {
 
 type Step = "compose" | "result";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function ReadingRoom() {
   const [instruments, setInstruments] = useState<ReadingInstrument[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -83,6 +85,10 @@ export default function ReadingRoom() {
     const form = e.currentTarget;
     const honeypot = (form.elements.namedItem("website") as HTMLInputElement)?.value;
     if (honeypot) return;
+    if (!EMAIL_RE.test(email.trim())) {
+      setError("That address doesn't resolve.");
+      return;
+    }
     runCompose(email.trim(), selected);
   };
 

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import FocusLock from "react-focus-lock";
 import Link from "next/link";
@@ -23,10 +23,15 @@ export default function MobileNavOverlay({
   onClose,
 }: MobileNavOverlayProps) {
   const pathname = usePathname();
+  const prevPath = useRef(pathname);
 
-  // Close on route change
+  // Close only on an actual route change — not on the mount run (which would
+  // immediately self-close the overlay the moment it opens).
   useEffect(() => {
-    onClose();
+    if (prevPath.current !== pathname) {
+      prevPath.current = pathname;
+      onClose();
+    }
   }, [pathname, onClose]);
 
   // Close on Escape
