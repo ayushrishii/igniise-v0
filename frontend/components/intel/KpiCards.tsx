@@ -36,7 +36,7 @@ export default function KpiCards({ items }: { items: Kpi[] }) {
         const stat = parseStat(k.value);
         return (
           <div
-            key={i}
+            key={`${k.label}-${i}`}
             data-testid={`kpi-card-${i}`}
             onPointerMove={onMove}
             className="spotlight-card flex flex-col gap-2 p-5"

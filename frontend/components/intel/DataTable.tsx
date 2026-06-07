@@ -68,8 +68,8 @@ export default function DataTable({ columns, rows, caption }: Props) {
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row, ri) => (
-            <tr key={ri} className="border-t" style={{ borderColor: "var(--hairline)" }}>
+          {sorted.map((row) => (
+            <tr key={JSON.stringify(row)} className="border-t" style={{ borderColor: "var(--hairline)" }}>
               {columns.map((c) => {
                 const v = row[c.key] ?? "";
                 const num = Number(v);

@@ -47,7 +47,7 @@ export default function KeyTakeaways({
       ) : items && items.length ? (
         <ul className="flex flex-col gap-5">
           {items.map((t, i) => (
-            <li key={i} className="flex gap-4">
+            <li key={`${i}-${t.slice(0, 24)}`} className="flex gap-4">
               <span className="font-sans text-[12px] tabular text-accent mt-1 shrink-0">
                 {String(i + 1).padStart(2, "0")}
               </span>

@@ -194,3 +194,25 @@ A design-led pass elevating motion/craft without touching the backend. Design bl
 - Deliberately NOT changed (working code / false positives): `is None` idioms; exhaustive-branch
   "undefined" warnings; large component splits (Hero/HeroShader/SubscribePageForm — delicate GSAP);
   hook-dep suggestions that named a TS *type*, module constants, or local flags as dependencies.
+
+## Code-review triage (2026-02, iteration 7)
+- **Applied — stable React keys** where rows can reorder / have a unique id: `DataTable` rows now keyed
+  by row content (fixes CountUp animation state mis-tracking on column sort), `AudienceManager`
+  subscriber/contact rows keyed by email, `KpiCards`/`KeyTakeaways` composite keys. Verified: showcase
+  table re-sorts cleanly, build green.
+- **Declined (false positives — would break working code):**
+  - "XSS via dangerouslySetInnerHTML" in `layout.tsx` (theme bootstrap `<script>`, hardcoded constant)
+    and `[slug]/page.tsx` (JSON-LD, already `<`-escaped). Both are developer-controlled, non-HTML
+    script tags with zero user input; DOMPurify would strip them and break theme + SEO. Article body
+    already renders via react-markdown.
+  - "Missing hook deps" — the named deps are local flags (`alive`), loop counters (`i`,`c`,`coords`),
+    module constants (`POLL_MS`), and TS types (`MarketData`,`ApiError`); none are reactive deps.
+    Project ESLint (next lint, in build) passes clean.
+  - "Undefined `data`" (`server.py` serve_file) — the `except` branch always raises, so `data` is bound.
+  - "`is` vs `==`" (`market.py`,`auth.py`) — these are `is None`/`is not None`, the required idiom.
+  - "Insecure localStorage" (`lib/reading.ts`) — stores the user's own email + instrument selection
+    (not an auth token) to power the user-requested auto-restore; intentional product behaviour.
+  - "Empty catch blocks" — all are intentional, comment-documented swallows around browser-API access
+    (localStorage/sessionStorage) that throws in private-mode/SSR; logging would spam the console.
+  - High-complexity / long-function refactors (Hero, HeroShader, IntelEditor, tests) — risky rewrites
+    of delicate GSAP/WebGL and working code; out of scope.

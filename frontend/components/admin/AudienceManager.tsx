@@ -76,9 +76,9 @@ export default function AudienceManager() {
           ) : subs.length === 0 ? (
             <p className="px-4 py-6 font-sans text-[13px] text-text-faint">No subscribers yet.</p>
           ) : (
-            subs.map((s, i) => (
+            subs.map((s) => (
               <div
-                key={i}
+                key={`${s.email}-${s.createdAt ?? ""}`}
                 data-testid="subscriber-row"
                 className="grid grid-cols-[1fr_140px_120px] px-4 py-3 border-b last:border-b-0 items-center"
                 style={{ borderColor: "var(--hairline)" }}
@@ -97,9 +97,9 @@ export default function AudienceManager() {
           ) : contacts.length === 0 ? (
             <p className="font-sans text-[13px] text-text-faint">The inbox is empty.</p>
           ) : (
-            contacts.map((c, i) => (
+            contacts.map((c) => (
               <div
-                key={i}
+                key={`${c.email}-${c.createdAt ?? ""}`}
                 data-testid="contact-row"
                 className="border p-5 flex flex-col gap-3"
                 style={{ borderColor: "var(--hairline)", background: "var(--surface-0)" }}
